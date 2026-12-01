@@ -1,0 +1,81 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Verify Supabase secrets
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          missing=0
+          if [ -z "$SUPABASE_URL" ]; then
+            echo "::error::Секрет VITE_SUPABASE_URL не задан"
+            missing=1
+          fi
+          if [ -z "$SUPABASE_KEY" ]; then
+            echo "::error::Секрет VITE_SUPABASE_ANON_KEY не задан"
+            missing=1
+          fi
+          case "$SUPABASE_KEY" in
+            sb_secret_*)
+              echo "::error::В VITE_SUPABASE_ANON_KEY лежит секретный ключ (sb_secret_...). Он попадёт в JS-бандл и обойдёт RLS. Используйте публичный ключ sb_publishable_... или legacy anon JWT."
+              missing=1
+              ;;
+          esac
+          if [ "$missing" = "1" ]; then
+            echo "Добавьте секреты в Settings → Secrets and variables → Actions. Без них сайт опубликуется в демо-режиме без входа."
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

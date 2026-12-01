@@ -1,0 +1,3474 @@
+:root {
+  --stone-950: #0b0908;
+  --stone-900: #14100f;
+  --stone-850: #1a1513;
+  --stone-800: #221b18;
+  --stone-700: #2e2521;
+  --stone-600: #3d3129;
+  --bronze: #8d6535;
+  --gold: #c9a227;
+  --gold-soft: #e7cd92;
+  --teal: #5fd3c4;
+  --teal-dim: #2f7f78;
+  --amber: #e0a35a;
+  --blood: #8f3b2f;
+  --paper: #e8dcc3;
+  --text: #e9dfcc;
+  --text-dim: #a89b86;
+  --frame-border: rgba(201, 162, 39, 0.32);
+  --frame-border-strong: rgba(201, 162, 39, 0.55);
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+  --shadow-panel: 0 18px 50px rgba(0, 0, 0, 0.65);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--stone-950);
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.45;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+p {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.brand-rune,
+.marker-rune,
+.coin,
+.barn-rune,
+.output-rune,
+.toast-rune,
+.rune-badge,
+.login-ornament {
+  font-family: 'Segoe UI Symbol', 'Noto Sans Runic', 'DejaVu Sans', var(--serif);
+}
+
+::selection {
+  background: rgba(95, 211, 196, 0.3);
+}
+
+.muted {
+  color: var(--text-dim);
+  font-size: 0.86rem;
+}
+
+/* ---------- Каркас ---------- */
+
+.app-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 20% -10%, rgba(95, 211, 196, 0.07), transparent 45%),
+    radial-gradient(circle at 85% 110%, rgba(201, 162, 39, 0.08), transparent 50%),
+    var(--stone-950);
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  animation: stage-in 0.35s ease-out;
+}
+
+.stage-cave {
+  background: radial-gradient(circle at 50% 45%, #1d1815, #0a0807 75%);
+}
+
+.stage-farm {
+  background: radial-gradient(circle at 50% 30%, #1b1a13, #0a0a07 78%);
+}
+
+.boot-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  height: 100dvh;
+  color: var(--text-dim);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+
+.boot-rune {
+  font-size: 44px;
+  animation: rune-pulse 2.4s ease-in-out infinite;
+}
+
+/* Экран аварийного восстановления вместо чёрной пустоты. */
+.crash-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 100dvh;
+  padding: 24px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 30%, #1b1a13, #070705 78%);
+  color: var(--text-dim);
+}
+
+.crash-rune {
+  animation: none;
+  color: var(--gold-soft);
+}
+
+.crash-screen h1 {
+  font-size: 1.4rem;
+  letter-spacing: 0.05em;
+  color: var(--gold-soft);
+}
+
+.crash-screen p {
+  max-width: 460px;
+  line-height: 1.55;
+}
+
+.crash-screen code {
+  max-width: min(640px, 90vw);
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+  border-radius: 8px;
+  border: 1px solid rgba(201, 162, 39, 0.25);
+  background: rgba(8, 14, 12, 0.7);
+  color: #e2d4b8;
+  font-size: 0.8rem;
+}
+
+.crash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.demo-banner {
+  padding: 6px 16px;
+  background: linear-gradient(90deg, rgba(47, 127, 120, 0.25), rgba(47, 127, 120, 0.08));
+  border-bottom: 1px solid rgba(95, 211, 196, 0.25);
+  color: #a9e6de;
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+/* ---------- Кнопки и поля ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--frame-border);
+  background: linear-gradient(180deg, #2c231f, #1b1513);
+  color: var(--text);
+  font-size: 0.82rem;
+  letter-spacing: 0.05em;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    filter 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: rgba(95, 211, 196, 0.5);
+  box-shadow: 0 0 14px rgba(95, 211, 196, 0.15);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  border-color: rgba(201, 162, 39, 0.7);
+  background: linear-gradient(180deg, #d7b45f, #a67c2c);
+  color: #231a0c;
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.07);
+  box-shadow: 0 0 18px rgba(201, 162, 39, 0.35);
+}
+
+.btn-ghost {
+  background: rgba(20, 16, 15, 0.65);
+}
+
+.btn-small {
+  min-height: 32px;
+  padding: 5px 10px;
+  font-size: 0.74rem;
+}
+
+.btn-wide {
+  width: 100%;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 7px;
+  border: 1px solid var(--frame-border);
+  background: rgba(20, 16, 15, 0.8);
+  color: var(--gold-soft);
+  font-size: 1rem;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.icon-btn:hover {
+  border-color: rgba(95, 211, 196, 0.55);
+  color: #d9fbf5;
+}
+
+.icon-btn-small {
+  width: 28px;
+  height: 28px;
+  font-size: 0.7rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.field-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-dim);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.field-label b {
+  color: var(--gold-soft);
+  letter-spacing: 0;
+}
+
+.field-control {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid var(--frame-border);
+  border-radius: 7px;
+  background: rgba(10, 8, 7, 0.55);
+  padding: 2px;
+}
+
+.field-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 9px;
+  border: 1px solid var(--frame-border);
+  border-radius: 6px;
+  background: rgba(10, 8, 7, 0.6);
+  color: var(--text);
+  outline: none;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.field-control .field-input {
+  border: none;
+  background: transparent;
+  text-align: center;
+  min-height: 30px;
+  padding: 2px 4px;
+}
+
+.field-input:focus {
+  border-color: rgba(95, 211, 196, 0.6);
+  box-shadow: 0 0 0 1px rgba(95, 211, 196, 0.2);
+}
+
+.field-input-wide {
+  width: 100%;
+}
+
+.field-textarea {
+  resize: vertical;
+  min-height: 74px;
+  line-height: 1.4;
+}
+
+.field-suffix {
+  color: var(--text-dim);
+  font-size: 0.7rem;
+  padding-right: 4px;
+}
+
+.step-btn {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--gold-soft);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.step-btn:hover {
+  background: rgba(201, 162, 39, 0.16);
+}
+
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.slider {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+input[type='range'] {
+  width: 100%;
+  height: 22px;
+  accent-color: var(--gold);
+  background: transparent;
+}
+
+select.field-input {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--gold-soft) 50%),
+    linear-gradient(135deg, var(--gold-soft) 50%, transparent 50%);
+  background-position:
+    calc(100% - 15px) 17px,
+    calc(100% - 10px) 17px;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 26px;
+}
+
+select.field-input option {
+  background: #1b1513;
+  color: var(--text);
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.84rem;
+  color: var(--text-dim);
+}
+
+.checkbox-row input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--gold);
+}
+
+/* ---------- Каменная рамка ---------- */
+
+.stone-frame {
+  position: relative;
+  border: 1px solid var(--frame-border);
+  border-radius: 12px;
+  background:
+    linear-gradient(160deg, rgba(46, 37, 33, 0.96), rgba(18, 14, 13, 0.97) 55%, rgba(13, 11, 10, 0.98));
+  box-shadow:
+    inset 0 0 0 1px rgba(201, 162, 39, 0.1),
+    inset 0 0 34px rgba(0, 0, 0, 0.55),
+    var(--shadow-panel);
+}
+
+.stone-frame::before,
+.stone-frame::after {
+  content: '';
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--frame-border-strong);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.stone-frame::before {
+  top: 6px;
+  left: 6px;
+}
+
+.stone-frame::after {
+  bottom: 6px;
+  right: 6px;
+}
+
+/* ---------- Верхняя панель ---------- */
+
+.topbar {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  padding-top: max(10px, env(safe-area-inset-top));
+  background: linear-gradient(180deg, rgba(36, 29, 26, 0.98), rgba(16, 13, 12, 0.98));
+  border-bottom: 1px solid rgba(201, 162, 39, 0.28);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 4px;
+}
+
+.brand-rune {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--frame-border-strong);
+  background: radial-gradient(circle at 35% 30%, #3a2d26, #171211);
+  color: var(--gold-soft);
+  font-size: 1.25rem;
+  box-shadow: 0 0 16px rgba(201, 162, 39, 0.18);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.brand-text b {
+  font-size: 1.05rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+
+.brand-text small {
+  color: var(--text-dim);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+}
+
+.topbar-plates {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+}
+
+.plate {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  padding: 5px 10px;
+  border: 1px solid var(--frame-border);
+  border-radius: 8px;
+  background: rgba(10, 8, 7, 0.55);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45);
+}
+
+.plate-label {
+  color: var(--text-dim);
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.treasure-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.calendar-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.coin {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 162, 39, 0.6);
+  background: radial-gradient(circle at 35% 30%, #e7c66e, #9c7326);
+  color: #2a1e0c;
+  font-size: 0.85rem;
+  box-shadow: 0 0 12px rgba(201, 162, 39, 0.3);
+}
+
+.plate-treasures .field-control {
+  width: 132px;
+}
+
+.plate-treasures .field-input {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--gold-soft);
+}
+
+.calendar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.calendar-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.05;
+}
+
+.calendar-cell small {
+  color: var(--text-dim);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.calendar-cell b {
+  font-size: 1.05rem;
+  color: var(--gold-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.calendar-divider {
+  width: 1px;
+  height: 26px;
+  background: rgba(201, 162, 39, 0.25);
+}
+
+.calendar-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.sync-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 162, 39, 0.25);
+  background: rgba(10, 8, 7, 0.6);
+  color: var(--text-dim);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sync-badge i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-dim);
+}
+
+.sync-saved i {
+  background: var(--teal);
+  box-shadow: 0 0 8px rgba(95, 211, 196, 0.7);
+}
+
+.sync-saving i,
+.sync-loading i {
+  background: var(--amber);
+  animation: dot-pulse 1s ease-in-out infinite;
+}
+
+.sync-offline i,
+.sync-conflict i {
+  background: var(--blood);
+  box-shadow: 0 0 8px rgba(143, 59, 47, 0.7);
+}
+
+.badge {
+  min-width: 20px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(201, 162, 39, 0.18);
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  color: var(--gold-soft);
+  font-size: 0.68rem;
+  text-align: center;
+}
+
+.menu-btn {
+  font-size: 1.05rem;
+}
+
+.menu-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 14px;
+  z-index: 60;
+  width: min(300px, calc(100vw - 24px));
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: menu-in 0.18s ease-out;
+}
+
+.menu-user {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid rgba(201, 162, 39, 0.2);
+  margin-bottom: 4px;
+}
+
+.menu-user b {
+  color: var(--gold-soft);
+  font-size: 0.9rem;
+  word-break: break-all;
+}
+
+.menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font-size: 0.86rem;
+}
+
+.menu-row:hover {
+  background: rgba(201, 162, 39, 0.08);
+  border-color: rgba(201, 162, 39, 0.22);
+}
+
+.menu-row-danger:hover {
+  background: rgba(143, 59, 47, 0.16);
+  border-color: rgba(143, 59, 47, 0.45);
+}
+
+.menu-quality {
+  display: flex;
+  gap: 6px;
+  padding: 2px 10px 8px;
+}
+
+.menu-quality .btn {
+  flex: 1;
+}
+
+/* ---------- Сцена пещеры ---------- */
+
+.cave-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.cave-viewport {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+}
+
+.cave-viewport:active {
+  cursor: grabbing;
+}
+
+.cave-layer {
+  position: absolute;
+  inset: 0;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.cave-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(0.32) saturate(0.85) contrast(1.06) brightness(0.82);
+  user-select: none;
+  pointer-events: none;
+}
+
+.cave-map-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 28%, rgba(8, 7, 6, 0.5) 72%, rgba(8, 7, 6, 0.92) 100%),
+    linear-gradient(180deg, rgba(8, 7, 6, 0.35), transparent 30%, rgba(8, 7, 6, 0.5));
+  pointer-events: none;
+}
+
+.cave-marker {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  transform: translate(-50%, -50%) scale(var(--inv, 1));
+  transform-origin: center;
+  transition: filter 0.15s ease;
+}
+
+.marker-ring {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(201, 162, 39, 0.6);
+  background: radial-gradient(circle at 35% 30%, #362a23, #13100e 75%);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.65),
+    inset 0 0 14px rgba(201, 162, 39, 0.18);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.marker-rune {
+  color: var(--gold-soft);
+  font-size: 1.3rem;
+  line-height: 1;
+  text-shadow: 0 0 10px rgba(201, 162, 39, 0.5);
+}
+
+.marker-label {
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(201, 162, 39, 0.28);
+  background: rgba(10, 8, 7, 0.78);
+  color: var(--paper);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cave-marker:hover .marker-ring {
+  transform: scale(1.09);
+  border-color: rgba(95, 211, 196, 0.85);
+  box-shadow:
+    0 0 0 4px rgba(95, 211, 196, 0.12),
+    0 8px 22px rgba(0, 0, 0, 0.7);
+}
+
+.cave-marker.is-selected .marker-ring {
+  border-color: var(--teal);
+  animation: marker-pulse 1.9s ease-in-out infinite;
+}
+
+.cave-marker.is-selected .marker-rune {
+  color: #d8fbf5;
+}
+
+.cave-marker.is-entry .marker-ring {
+  border-color: rgba(95, 211, 196, 0.55);
+}
+
+.cave-marker.is-entry .marker-rune {
+  color: #b9f2ea;
+}
+
+.cave-marker.is-custom .marker-ring {
+  border-style: dashed;
+}
+
+.light-beam {
+  position: absolute;
+  left: 62%;
+  top: 18%;
+  width: 90px;
+  height: 46%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(240, 217, 160, 0.32), rgba(240, 217, 160, 0.04) 70%, transparent);
+  filter: blur(7px);
+  pointer-events: none;
+  animation: beam-breathe 7s ease-in-out infinite;
+}
+
+.scene-hint {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: rgba(233, 223, 204, 0.45);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.scene-controls {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 12;
+}
+
+.cave-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cave-ambient span {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(240, 217, 160, 0.7);
+  box-shadow: 0 0 8px rgba(240, 217, 160, 0.6);
+  animation: motes 18s linear infinite;
+}
+
+.cave-ambient span:nth-child(1) {
+  left: 18%;
+  top: 60%;
+  animation-delay: 0s;
+}
+.cave-ambient span:nth-child(2) {
+  left: 32%;
+  top: 78%;
+  animation-delay: -3s;
+}
+.cave-ambient span:nth-child(3) {
+  left: 47%;
+  top: 55%;
+  animation-delay: -7s;
+}
+.cave-ambient span:nth-child(4) {
+  left: 63%;
+  top: 70%;
+  animation-delay: -10s;
+}
+.cave-ambient span:nth-child(5) {
+  left: 76%;
+  top: 48%;
+  animation-delay: -13s;
+}
+.cave-ambient span:nth-child(6) {
+  left: 88%;
+  top: 66%;
+  animation-delay: -16s;
+}
+
+/* ---------- Сцена фермы ---------- */
+
+.farm-scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.farm-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: linear-gradient(180deg, rgba(26, 22, 18, 0.9), rgba(14, 12, 10, 0.6));
+  border-bottom: 1px solid rgba(201, 162, 39, 0.18);
+}
+
+.farm-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.farm-heading h2 {
+  font-size: 1.1rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+
+.farm-progress {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(95, 211, 196, 0.35);
+  background: rgba(47, 127, 120, 0.15);
+  color: #a9e6de;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.farm-progress.is-building {
+  border-color: rgba(224, 163, 90, 0.45);
+  background: rgba(224, 163, 90, 0.12);
+  color: var(--amber);
+}
+
+.farm-meta {
+  display: flex;
+  gap: 16px;
+  margin-left: auto;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+}
+
+.farm-meta b {
+  color: var(--gold-soft);
+}
+
+.farm-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 4px 10px 8px;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+
+.farm-canvas:active {
+  cursor: grabbing;
+}
+
+.farm-zoom {
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.farm-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* ---------- Изометрическая диорама ---------- */
+
+.iso-scene {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #06110f;
+}
+
+/* Картина пещеры живёт в HTML-слое: она не масштабируется и не уезжает. */
+.iso-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.iso-backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.04);
+  filter: brightness(1.12) saturate(1.08) contrast(1.02);
+}
+
+.iso-backdrop-tint {
+  position: absolute;
+  inset: 0;
+  background: #05100f;
+  pointer-events: none;
+}
+
+/* Затемнение и вигнетка тоже привязаны к экрану, а не к мира сцены. */
+.iso-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(125% 95% at 50% 46%, rgba(2, 9, 8, 0) 42%, rgba(2, 9, 8, 0.62) 100%);
+}
+
+.iso-frame-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(2, 9, 8, 0.5) 0%,
+    rgba(2, 9, 8, 0) 16%,
+    rgba(2, 9, 8, 0) 84%,
+    rgba(2, 9, 8, 0.46) 100%
+  );
+}
+
+.iso-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  background: transparent;
+}
+
+.iso-viewport:active {
+  cursor: grabbing;
+}
+
+/* Слой статичен: панорамирование и зум выполняются через viewBox SVG. */
+.iso-layer {
+  width: 100%;
+  height: 100%;
+}
+
+.iso-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.iso-obj {
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+.iso-obj[draggable='true'],
+.iso-obj {
+  touch-action: none;
+}
+
+.iso-obj:not(.is-pinned) {
+  cursor: grab;
+}
+
+.iso-obj.is-dragging {
+  cursor: grabbing;
+}
+
+/* Пока объект перетаскивают, курсор не должен мигать при выходе за его пределы. */
+.iso-scene.is-object-dragging,
+.iso-scene.is-object-dragging .iso-viewport,
+.iso-scene.is-object-dragging .iso-obj {
+  cursor: grabbing;
+}
+
+/* Свечение идёт по силуэту самого здания, а не по прямоугольнику хитбокса. */
+.iso-art {
+  transition: filter 0.28s ease, opacity 0.28s ease;
+}
+
+/* Наведение — холодный бирюзовый свет, выбор — чуть ярче. */
+.iso-obj:hover .iso-art,
+.iso-obj:focus-visible .iso-art {
+  filter: drop-shadow(0 0 8px rgba(126, 235, 218, 0.6)) drop-shadow(0 0 22px rgba(95, 211, 196, 0.34));
+}
+
+.iso-obj.is-selected .iso-art {
+  filter: drop-shadow(0 0 7px rgba(126, 235, 218, 0.82)) drop-shadow(0 0 28px rgba(95, 211, 196, 0.48));
+}
+
+.iso-aura {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, fill 0.3s ease;
+}
+
+.iso-obj:hover .iso-aura,
+.iso-obj:focus-visible .iso-aura {
+  opacity: 0.8;
+  fill: url(#isoAuraCool);
+}
+
+.iso-obj.is-selected .iso-aura {
+  opacity: 1;
+  fill: url(#isoAuraCool);
+}
+
+/* Хитбокс остаётся только областью клика, визуально его нет. */
+.iso-hit {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+}
+
+.iso-painted image {
+  pointer-events: none;
+}
+
+.iso-painted-parallax {
+  will-change: transform;
+}
+
+/*
+ * Пока сцена двигается или масштабируется, отключаем дорогие фильтры и
+ * анимации фоновых слоёв: иначе браузер пересчитывает тени для сотен узлов
+ * на каждый кадр, вкладка подвисает и сцена уходит в чёрный экран.
+ * Свечение значков живёт на отдельном слое .iso-ember-glow и из этого
+ * сброса исключено — оно не должно гаснуть при панорамировании.
+ */
+.iso-scene.is-interacting .iso-art,
+.iso-scene.is-interacting .iso-obj:hover .iso-art,
+.iso-scene.is-interacting .iso-obj.is-selected .iso-art {
+  filter: none !important;
+  transition: none !important;
+}
+
+.iso-scene.is-interacting .mote,
+.iso-scene.is-interacting .iso-animal-wander,
+.iso-scene.is-interacting .iso-aura {
+  animation-play-state: paused !important;
+  transition: none !important;
+}
+
+/*
+ * Иконки построек: один цвет, мягкая обводка, перекраска под палитру.
+ * Тёплое контурное свечение — как выделение, только цвета факела/костра —
+ * висит на отдельном слое-копии под значком. Пульсирует только прозрачность
+ * этого слоя, поэтому drop-shadow не пересчитывается каждый кадр, а само
+ * свечение не пропадает при панорамировании.
+ */
+.iso-icon {
+  overflow: visible;
+}
+
+.iso-ember-glow {
+  /* Слой только светит: клики и наведение остаются на самом значке. */
+  pointer-events: none;
+  --glow-near: rgba(255, 226, 180, 0.95);
+  --glow-mid: rgba(255, 176, 86, 0.72);
+  --glow-far: rgba(255, 146, 56, 0.42);
+  filter:
+    drop-shadow(0 6px 10px rgba(2, 9, 8, 0.55))
+    drop-shadow(0 0 10px var(--glow-near))
+    drop-shadow(0 0 24px var(--glow-mid))
+    drop-shadow(0 0 46px var(--glow-far));
+  animation: iso-ember-pulse var(--ember-duration, 6s) ease-in-out infinite;
+  animation-delay: var(--ember-delay, 0s);
+  will-change: opacity;
+}
+
+/* Наведение и выбор переводят контур на холодный бирюзовый свет. */
+.iso-obj:hover .iso-ember-glow,
+.iso-obj:focus-visible .iso-ember-glow {
+  --glow-near: rgba(160, 245, 230, 0.9);
+  --glow-mid: rgba(95, 211, 196, 0.62);
+  --glow-far: rgba(95, 211, 196, 0.34);
+}
+
+.iso-obj.is-selected .iso-ember-glow {
+  --glow-near: rgba(160, 245, 230, 1);
+  --glow-mid: rgba(95, 211, 196, 0.7);
+  --glow-far: rgba(95, 211, 196, 0.4);
+}
+
+/*
+ * Мягкое «дыхание огня»: неровные стопы вместо ровной синусоиды, чтобы
+ * подсветка жила, а не мигала по таймеру. Разброс длительности и сдвига
+ * задаётся индивидуально для каждого значка.
+ */
+@keyframes iso-ember-pulse {
+  0% {
+    opacity: calc(var(--ember-peak, 1) * 0.58);
+  }
+  9% {
+    opacity: calc(var(--ember-peak, 1) * 0.9);
+  }
+  21% {
+    opacity: calc(var(--ember-peak, 1) * 0.68);
+  }
+  34% {
+    opacity: var(--ember-peak, 1);
+  }
+  45% {
+    opacity: calc(var(--ember-peak, 1) * 0.76);
+  }
+  57% {
+    opacity: calc(var(--ember-peak, 1) * 0.96);
+  }
+  69% {
+    opacity: calc(var(--ember-peak, 1) * 0.62);
+  }
+  81% {
+    opacity: calc(var(--ember-peak, 1) * 0.88);
+  }
+  92% {
+    opacity: calc(var(--ember-peak, 1) * 0.66);
+  }
+  100% {
+    opacity: calc(var(--ember-peak, 1) * 0.58);
+  }
+}
+
+.iso-icon path {
+  fill: url(#iconAmber);
+  stroke: rgba(9, 22, 19, 0.92);
+  stroke-width: 12;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.iso-icon-teal path {
+  fill: url(#iconTeal);
+  stroke: rgba(6, 26, 24, 0.92);
+}
+
+/* Выбор значка в панели и форме проекта. */
+.icon-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.icon-picker-head {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.icon-picker-preview {
+  flex: 0 0 auto;
+  width: 78px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(201, 162, 39, 0.28);
+  background: radial-gradient(circle at 50% 70%, rgba(201, 162, 39, 0.18), rgba(8, 14, 12, 0.7));
+}
+
+.icon-picker-preview svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.icon-picker-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.icon-picker .hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+/* Быстрые шаги поворота под слайдером. */
+.icon-rotation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: -4px;
+}
+
+.icon-rotation-actions .btn {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
+/* В панели градиенты сцены недоступны — красим пресеты в золото. */
+.icon-picker .iso-icon path {
+  fill: #d8b25c;
+  stroke: rgba(9, 22, 19, 0.92);
+}
+
+.icon-presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+}
+
+.icon-preset {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 4px;
+  cursor: pointer;
+  border-radius: 10px;
+  border: 1px solid rgba(201, 162, 39, 0.2);
+  background: rgba(10, 18, 16, 0.55);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.icon-preset:hover {
+  border-color: rgba(201, 162, 39, 0.55);
+  background: rgba(201, 162, 39, 0.12);
+}
+
+.icon-preset.is-active {
+  border-color: rgba(201, 162, 39, 0.85);
+  background: rgba(201, 162, 39, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 39, 0.35);
+}
+
+.icon-preset svg {
+  width: 30px;
+  height: 30px;
+}
+
+.project-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.project-card-icon {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+}
+
+.project-card-icon svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.project-card-icon .iso-icon path {
+  fill: #d8b25c;
+  stroke: rgba(9, 22, 19, 0.92);
+}
+
+.project-form-icon {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* Плавающая подпись: текст с обводкой, без плашки. */
+.iso-caption {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.iso-obj:hover .iso-caption,
+.iso-obj:focus-visible .iso-caption,
+.iso-obj.is-selected .iso-caption,
+.iso-obj.is-dragging .iso-caption {
+  opacity: 1;
+}
+
+.iso-caption-pin {
+  fill: rgba(126, 235, 218, 0.8);
+  font-size: 18px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  paint-order: stroke;
+  stroke: rgba(3, 10, 9, 0.85);
+  stroke-width: 6px;
+}
+
+.iso-caption-title {
+  fill: var(--paper);
+  font-size: 31px;
+  letter-spacing: 0.05em;
+  paint-order: stroke;
+  stroke: rgba(3, 10, 9, 0.92);
+  stroke-width: 8px;
+  stroke-linejoin: round;
+}
+
+.iso-caption-sub {
+  fill: rgba(226, 212, 184, 0.9);
+  font-size: 21px;
+  letter-spacing: 0.03em;
+  paint-order: stroke;
+  stroke: rgba(3, 10, 9, 0.88);
+  stroke-width: 7px;
+  stroke-linejoin: round;
+}
+
+.iso-atmosphere,
+.iso-foreground {
+  pointer-events: none;
+}
+
+/* Животные медленно переступают внутри загона; clipPath не даёт выйти за границы. */
+.iso-animal-wander {
+  animation-name: animal-wander;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-duration: 7s;
+  will-change: transform;
+}
+
+@keyframes animal-wander {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(7px, -2px);
+  }
+  50% {
+    transform: translate(-5px, 1px);
+  }
+  75% {
+    transform: translate(3px, 2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iso-animal-wander {
+    animation: none;
+  }
+}
+
+[data-quality='low'] .iso-animal-wander {
+  animation: none;
+}
+
+.iso-beam {
+  animation: beam-breathe 12s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+/* Колонны света: мягкое «дыхание» без изменения геометрии. */
+.iso-shaft {
+  animation: shaft-breathe 16s ease-in-out infinite;
+}
+
+.iso-shafts {
+  pointer-events: none;
+}
+
+.iso-glow-dot {
+  animation: iso-pulse 3.4s ease-in-out infinite;
+}
+
+.iso-building-sign text {
+  font-family: inherit;
+}
+
+@keyframes iso-caption-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes iso-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Низкое качество: без SVG-фильтров, только мягкое изменение прозрачности. */
+[data-quality='low'] .iso-obj:hover .iso-art,
+[data-quality='low'] .iso-obj:focus-visible .iso-art {
+  filter: none;
+  opacity: 0.94;
+}
+
+[data-quality='low'] .iso-obj.is-selected .iso-art {
+  filter: none;
+  opacity: 1;
+}
+
+[data-quality='low'] .iso-aura,
+[data-quality='low'] .iso-shaft,
+[data-quality='low'] .iso-glow-dot {
+  animation: none;
+}
+
+/*
+ * Низкое качество: слой свечения убираем целиком вместе с фильтрами и
+ * пульсацией, остаётся только сам значок.
+ */
+[data-quality='low'] .iso-ember-glow {
+  display: none;
+}
+
+[data-quality='low'] .iso-icon,
+[data-quality='low'] .iso-icon-image {
+  filter: none;
+}
+
+[data-quality='low'] .iso-aura {
+  opacity: 0.5;
+}
+
+.farm-hint {
+  padding: 0 16px 10px;
+  color: rgba(233, 223, 204, 0.5);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.plot {
+  stroke-width: 2;
+}
+
+.plot-earth {
+  fill: #352b21;
+  stroke: #594737;
+}
+
+.plot-soil {
+  fill: #3c3024;
+  stroke: #5e4a35;
+}
+
+.plot-dark {
+  fill: #191a14;
+  stroke: #3a3f31;
+}
+
+.fence path {
+  stroke: #8a7351;
+  stroke-width: 4;
+  stroke-linecap: round;
+  fill: none;
+  opacity: 0.85;
+}
+
+.cage {
+  fill: rgba(48, 38, 28, 0.82);
+  stroke: #8a7351;
+  stroke-width: 2;
+}
+
+.straw {
+  stroke: #b59b63;
+  stroke-width: 2;
+  opacity: 0.55;
+}
+
+.trough {
+  fill: #6b5a44;
+  opacity: 0.75;
+}
+
+.moss {
+  fill: #3f5136;
+  opacity: 0.4;
+}
+
+.rock {
+  fill: #3a3a33;
+  stroke: #4f4f44;
+  stroke-width: 1.5;
+}
+
+.hay {
+  fill: #a68a4e;
+  opacity: 0.72;
+}
+
+.crate {
+  fill: #57432e;
+  stroke: #8a7351;
+  stroke-width: 2;
+}
+
+.lamp-core {
+  fill: #c8f7ee;
+  filter: drop-shadow(0 0 6px #5fd3c4);
+}
+
+.dark-pool {
+  fill: #0c0e0a;
+  opacity: 0.6;
+}
+
+.shadow-cap {
+  fill: #0a0c08;
+  opacity: 0.45;
+}
+
+.soil-row {
+  stroke: rgba(120, 96, 64, 0.45);
+  stroke-width: 3;
+  stroke-dasharray: 12 12;
+}
+
+.farm-element {
+  cursor: pointer;
+  outline: none;
+}
+
+.element-hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 3;
+  transition: stroke 0.15s ease;
+}
+
+.farm-element:hover .element-hit {
+  stroke: rgba(95, 211, 196, 0.5);
+}
+
+.farm-element.is-selected .element-hit {
+  stroke: var(--teal);
+  filter: drop-shadow(0 0 8px rgba(95, 211, 196, 0.45));
+}
+
+.farm-element:focus-visible .element-hit {
+  stroke: var(--gold);
+}
+
+.plot-label-bg {
+  fill: rgba(10, 8, 7, 0.8);
+  stroke: rgba(201, 162, 39, 0.28);
+}
+
+.plot-label-text {
+  fill: var(--paper);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+.plot-badge circle {
+  fill: rgba(10, 8, 7, 0.85);
+  stroke: rgba(201, 162, 39, 0.5);
+}
+
+.plot-badge text {
+  fill: var(--gold-soft);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.scaffold path {
+  stroke: #9c7c4a;
+  stroke-width: 3.5;
+  fill: none;
+  opacity: 0.8;
+}
+
+.scaffold-sign {
+  fill: rgba(12, 10, 8, 0.85);
+  stroke: rgba(224, 163, 90, 0.5);
+}
+
+.scaffold-text {
+  fill: var(--amber);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+
+.ambient {
+  pointer-events: none;
+}
+
+.dust {
+  fill: rgba(240, 217, 160, 0.75);
+  animation: dust-rise 12s linear infinite;
+}
+
+.peasant {
+  will-change: transform;
+  animation-name: walk-a;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-duration: 24s;
+}
+
+.peasant-path-a {
+  animation-name: walk-a;
+}
+.peasant-path-b {
+  animation-name: walk-b;
+}
+.peasant-path-c {
+  animation-name: walk-c;
+}
+.peasant-path-d {
+  animation-name: walk-d;
+}
+.peasant-path-e {
+  animation-name: walk-e;
+}
+.peasant-path-f {
+  animation-name: walk-f;
+}
+
+/* ---------- Правая панель ---------- */
+
+.side-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  width: clamp(320px, 33vw, 470px);
+  border-radius: 0;
+  border-right: none;
+  border-top: none;
+  border-bottom: none;
+  background: linear-gradient(160deg, #2a231f, #171210 55%, #100d0c);
+  animation: panel-in 0.24s ease-out;
+  contain: layout paint;
+}
+
+.sheet-handle {
+  display: none;
+}
+
+.panel-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid rgba(201, 162, 39, 0.2);
+}
+
+.panel-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.panel-title h2 {
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  color: var(--gold-soft);
+}
+
+.rune-badge {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  background: radial-gradient(circle at 35% 30%, #362a23, #13100e 75%);
+  color: var(--gold-soft);
+  font-size: 1.2rem;
+}
+
+.rune-teal {
+  border-color: rgba(95, 211, 196, 0.6);
+  color: #bdf3eb;
+  box-shadow: 0 0 14px rgba(95, 211, 196, 0.2);
+}
+
+.panel-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 16px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panel-description {
+  color: #d5cab5;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.stat-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid rgba(201, 162, 39, 0.2);
+  border-radius: 7px;
+  background: rgba(10, 8, 7, 0.4);
+}
+
+.stat-cell small {
+  color: var(--text-dim);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.stat-cell b {
+  color: var(--gold-soft);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.panel-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(201, 162, 39, 0.16);
+}
+
+.panel-section:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+.section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+
+.section-note {
+  color: var(--text-dim);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.panel-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-actions .btn-wide {
+  flex: 1;
+}
+
+.hint {
+  color: var(--text-dim);
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+
+.panel-note {
+  padding: 8px 10px;
+  border-left: 2px solid rgba(95, 211, 196, 0.45);
+  background: rgba(47, 127, 120, 0.08);
+  color: #a9c9c2;
+  font-size: 0.8rem;
+}
+
+.output-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.output-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 7px;
+}
+
+.output-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+}
+
+.output-rune {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  color: var(--gold-soft);
+  font-size: 0.78rem;
+}
+
+.output-row .field-control {
+  width: 104px;
+}
+
+/* ---------- Прогресс ---------- */
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.progress-track {
+  position: relative;
+  height: 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 162, 39, 0.3);
+  background: rgba(8, 7, 6, 0.7);
+  overflow: hidden;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.progress-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #8d6535, #d7b45f 60%, #e7cd92);
+  box-shadow: 0 0 14px rgba(201, 162, 39, 0.4);
+  transition: transform 0.3s ease;
+}
+
+.progress-teal .progress-fill {
+  background: linear-gradient(90deg, #2f7f78, #5fd3c4 70%, #bdf3eb);
+  box-shadow: 0 0 14px rgba(95, 211, 196, 0.35);
+}
+
+.progress-notch {
+  position: absolute;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  background: #fff3d4;
+  transform: translate(-50%, -50%) rotate(45deg);
+  box-shadow: 0 0 8px rgba(255, 243, 212, 0.8);
+}
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-meta > span:first-child {
+  color: var(--gold-soft);
+  font-weight: 700;
+}
+
+/* ---------- Модальные окна ---------- */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 4, 4, 0.72);
+  backdrop-filter: blur(3px);
+  animation: fade-in 0.18s ease-out;
+}
+
+.modal {
+  width: min(560px, 100%);
+  max-height: 86dvh;
+  display: flex;
+  flex-direction: column;
+  animation: modal-in 0.22s ease-out;
+}
+
+.modal-wide {
+  width: min(820px, 100%);
+}
+
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid rgba(201, 162, 39, 0.22);
+}
+
+.modal-head h2 {
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+
+.modal-body {
+  padding: 16px 18px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.barn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 8px;
+}
+
+.barn-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  gap: 2px 8px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid rgba(201, 162, 39, 0.22);
+  border-radius: 7px;
+  background: rgba(10, 8, 7, 0.45);
+}
+
+.barn-card.is-empty {
+  opacity: 0.5;
+}
+
+.barn-rune {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 162, 39, 0.3);
+  color: var(--gold-soft);
+}
+
+.barn-label {
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
+.barn-value {
+  color: var(--gold-soft);
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.barn-value small {
+  margin-left: 3px;
+  color: var(--text-dim);
+  font-size: 0.62rem;
+  font-weight: 400;
+}
+
+.barn-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.barn-log li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid rgba(201, 162, 39, 0.14);
+  border-radius: 6px;
+  background: rgba(10, 8, 7, 0.35);
+  font-size: 0.8rem;
+}
+
+.log-label {
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.log-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: flex-end;
+}
+
+.log-chip {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(95, 211, 196, 0.12);
+  border: 1px solid rgba(95, 211, 196, 0.28);
+  color: #a9e6de;
+  font-size: 0.7rem;
+}
+
+.project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(201, 162, 39, 0.22);
+  border-radius: 9px;
+  background: rgba(10, 8, 7, 0.4);
+}
+
+.project-card.is-complete {
+  border-color: rgba(95, 211, 196, 0.32);
+  background: rgba(47, 127, 120, 0.07);
+}
+
+.project-card header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.project-card h3 {
+  font-size: 1rem;
+  color: var(--paper);
+}
+
+.project-percent {
+  color: var(--gold-soft);
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.project-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.project-card-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.project-create {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.project-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 9px;
+  box-shadow: none;
+}
+
+.project-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.project-form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.section-title + .muted {
+  margin-top: -8px;
+}
+
+/* ---------- Тосты ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(520px, calc(100vw - 24px));
+  padding: 10px 16px;
+  border: 1px solid var(--frame-border-strong);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(38, 31, 27, 0.98), rgba(16, 13, 12, 0.98));
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
+  font-size: 0.86rem;
+  animation: toast-in 0.25s ease-out;
+}
+
+.toast-rune {
+  color: var(--gold-soft);
+}
+
+.toast-success {
+  border-color: rgba(95, 211, 196, 0.5);
+}
+
+.toast-success .toast-rune {
+  color: var(--teal);
+}
+
+.toast-warn {
+  border-color: rgba(224, 163, 90, 0.55);
+}
+
+.toast-warn .toast-rune {
+  color: var(--amber);
+}
+
+.toast-error {
+  border-color: rgba(143, 59, 47, 0.7);
+}
+
+.toast-error .toast-rune {
+  color: #d76a5a;
+}
+
+/* ---------- Вход ---------- */
+
+.login-screen {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 24px;
+  overflow: hidden;
+  background: var(--stone-950);
+}
+
+.login-backdrop {
+  position: absolute;
+  inset: -20px;
+  background-size: cover;
+  background-position: center;
+  filter: sepia(0.4) brightness(0.32) contrast(1.05) blur(2px);
+  transform: scale(1.04);
+}
+
+.login-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 45%, transparent 15%, rgba(6, 5, 5, 0.75) 65%, #060505 100%),
+    linear-gradient(180deg, rgba(6, 5, 5, 0.55), transparent 40%, rgba(6, 5, 5, 0.8));
+}
+
+.login-card {
+  position: relative;
+  z-index: 2;
+  width: min(390px, 100%);
+  padding: 26px 26px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+}
+
+.login-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: rgba(201, 162, 39, 0.7);
+  font-size: 0.85rem;
+}
+
+.ornament-line {
+  width: 46px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201, 162, 39, 0.6), transparent);
+}
+
+.login-card h1 {
+  font-size: 2rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+  text-shadow: 0 0 22px rgba(201, 162, 39, 0.28);
+}
+
+.login-subtitle {
+  margin-top: -8px;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+}
+
+.login-card .field {
+  text-align: left;
+}
+
+.login-error {
+  color: #e18a7b;
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.login-note {
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+/* ---------- Анимации ---------- */
+
+@keyframes stage-in {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes panel-in {
+  from {
+    transform: translateX(28px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes menu-in {
+  from {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes modal-in {
+  from {
+    transform: translateY(10px) scale(0.985);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    transform: translate(-50%, 12px);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes marker-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px rgba(95, 211, 196, 0.18),
+      0 8px 22px rgba(0, 0, 0, 0.7);
+  }
+  50% {
+    box-shadow:
+      0 0 0 8px rgba(95, 211, 196, 0.06),
+      0 8px 22px rgba(0, 0, 0, 0.7);
+  }
+}
+
+@keyframes rune-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+    text-shadow: 0 0 20px rgba(201, 162, 39, 0.6);
+  }
+}
+
+@keyframes beam-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes shaft-breathe {
+  0%,
+  100% {
+    opacity: 0.62;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes motes {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  80% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(-160px) translateX(30px);
+    opacity: 0;
+  }
+}
+
+@keyframes dust-rise {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(-70px);
+    opacity: 0;
+  }
+}
+
+@keyframes walk-a {
+  0%,
+  100% {
+    transform: translate(540px, 700px);
+  }
+  25% {
+    transform: translate(760px, 620px);
+  }
+  50% {
+    transform: translate(980px, 700px);
+  }
+  75% {
+    transform: translate(700px, 752px);
+  }
+}
+
+@keyframes walk-b {
+  0%,
+  100% {
+    transform: translate(1120px, 640px);
+  }
+  25% {
+    transform: translate(900px, 720px);
+  }
+  50% {
+    transform: translate(620px, 662px);
+  }
+  75% {
+    transform: translate(860px, 600px);
+  }
+}
+
+@keyframes walk-c {
+  0%,
+  100% {
+    transform: translate(640px, 600px);
+  }
+  25% {
+    transform: translate(820px, 662px);
+  }
+  50% {
+    transform: translate(1060px, 612px);
+  }
+  75% {
+    transform: translate(760px, 690px);
+  }
+}
+
+@keyframes walk-d {
+  0%,
+  100% {
+    transform: translate(1000px, 742px);
+  }
+  25% {
+    transform: translate(780px, 662px);
+  }
+  50% {
+    transform: translate(560px, 722px);
+  }
+  75% {
+    transform: translate(860px, 742px);
+  }
+}
+
+@keyframes walk-e {
+  0%,
+  100% {
+    transform: translate(560px, 640px);
+  }
+  25% {
+    transform: translate(700px, 742px);
+  }
+  50% {
+    transform: translate(960px, 652px);
+  }
+  75% {
+    transform: translate(1100px, 722px);
+  }
+}
+
+@keyframes walk-f {
+  0%,
+  100% {
+    transform: translate(860px, 620px);
+  }
+  25% {
+    transform: translate(640px, 700px);
+  }
+  50% {
+    transform: translate(780px, 760px);
+  }
+  75% {
+    transform: translate(1020px, 680px);
+  }
+}
+
+/* ---------- Адаптив ---------- */
+
+@media (max-width: 1279px) {
+  .topbar {
+    gap: 10px;
+    padding: 8px 12px;
+    padding-top: max(8px, env(safe-area-inset-top));
+  }
+
+  .plate-treasures .field-control {
+    width: 112px;
+  }
+
+  .side-panel {
+    width: clamp(320px, 40vw, 440px);
+  }
+
+  .scene-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .farm-meta {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .side-panel {
+    width: min(420px, 46vw);
+  }
+}
+
+@media (max-width: 767px) {
+  body {
+    font-size: 14px;
+  }
+
+  .topbar {
+    padding: 7px 10px;
+    padding-top: max(7px, env(safe-area-inset-top));
+    gap: 8px;
+  }
+
+  .topbar-brand {
+    order: 1;
+  }
+
+  .topbar-actions {
+    order: 2;
+    gap: 6px;
+  }
+
+  .topbar-plates {
+    order: 3;
+    flex: 1 1 100%;
+    gap: 7px;
+  }
+
+  .plate {
+    flex: 1;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 3px 6px;
+  }
+
+  .plate-label,
+  .coin {
+    display: none;
+  }
+
+  .calendar-body {
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .plate-treasures {
+    flex: 0 0 38%;
+  }
+
+  .plate-calendar {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .plate-treasures .field-control {
+    width: 92px;
+  }
+
+  .brand-rune {
+    width: 34px;
+    height: 34px;
+    font-size: 1rem;
+  }
+
+  .brand-text b {
+    font-size: 0.92rem;
+  }
+
+  .brand-text small {
+    display: none;
+  }
+
+  .btn-text {
+    display: none;
+  }
+
+  .hide-sm {
+    display: none;
+  }
+
+  .plot-label-text {
+    font-size: 18px;
+  }
+
+  .plot-badge text {
+    font-size: 19px;
+  }
+
+  .btn {
+    min-height: 42px;
+    padding: 7px 10px;
+  }
+
+  .btn-small {
+    min-height: 34px;
+  }
+
+  .sync-badge {
+    padding: 3px 7px;
+    font-size: 0.6rem;
+  }
+
+  .calendar-actions .btn {
+    min-height: 30px;
+    padding: 3px 6px;
+    font-size: 0.64rem;
+    white-space: nowrap;
+  }
+
+  .side-panel {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: 68dvh;
+    border: 1px solid var(--frame-border);
+    border-bottom: none;
+    border-radius: 16px 16px 0 0;
+    animation: sheet-up 0.26s ease-out;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .sheet-handle {
+    display: block;
+    width: 46px;
+    height: 4px;
+    margin: 8px auto 2px;
+    border-radius: 999px;
+    background: rgba(201, 162, 39, 0.4);
+  }
+
+  .panel-head {
+    padding: 8px 14px 10px;
+  }
+
+  .panel-body {
+    padding: 12px 14px 20px;
+  }
+
+  .modal-overlay {
+    padding: 10px;
+    align-items: flex-end;
+  }
+
+  .modal {
+    max-height: 88dvh;
+    width: 100%;
+    border-radius: 14px 14px 0 0;
+    animation: sheet-up 0.26s ease-out;
+  }
+
+  .modal-body {
+    padding: 14px 14px 18px;
+  }
+
+  .barn-grid {
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  }
+
+  .project-card-actions .btn {
+    flex: 1;
+  }
+
+  .farm-toolbar {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .farm-heading h2 {
+    font-size: 0.95rem;
+  }
+
+  .farm-canvas {
+    padding: 2px 4px 6px;
+  }
+
+  .farm-hint {
+    font-size: 0.66rem;
+    padding: 0 10px 8px;
+  }
+
+  .scene-controls {
+    right: 10px;
+    bottom: 10px;
+  }
+
+  .marker-ring {
+    width: 42px;
+    height: 42px;
+  }
+
+  .marker-rune {
+    font-size: 1.1rem;
+  }
+
+  .marker-label {
+    font-size: 0.6rem;
+    padding: 1px 6px;
+  }
+
+  .menu-panel {
+    right: 8px;
+    left: 8px;
+    width: auto;
+  }
+
+  .login-card {
+    padding: 22px 18px 18px;
+  }
+
+  .login-card h1 {
+    font-size: 1.6rem;
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .topbar {
+    padding: 5px 10px;
+  }
+
+  .plate-label {
+    display: none;
+  }
+
+  .side-panel {
+    width: min(380px, 42vw);
+  }
+}
+
+/* ---------- Качество графики ---------- */
+
+[data-quality='low'] .ambient,
+[data-quality='low'] .cave-ambient,
+[data-quality='low'] .light-beam,
+[data-quality='low'] .dust {
+  display: none;
+}
+
+[data-quality='low'] .modal-overlay {
+  backdrop-filter: none;
+}
+
+[data-quality='low'] .stone-frame,
+[data-quality='low'] .btn,
+[data-quality='low'] .marker-ring {
+  box-shadow: none;
+}
+
+[data-quality='low'] .cave-map {
+  filter: sepia(0.25) brightness(0.78);
+}
+
+[data-quality='medium'] .modal-overlay {
+  backdrop-filter: none;
+}
+
+[data-quality='medium'] .cave-ambient {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .peasant,
+  .dust,
+  .cave-ambient span {
+    animation: none !important;
+  }
+}
+
+/* ---------- Нарисованная пещера ---------- */
+
+.cave-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cave-obj {
+  cursor: pointer;
+  outline: none;
+}
+
+.obj-hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 2;
+  transition: stroke 0.2s ease, fill 0.2s ease;
+}
+
+.cave-obj:hover .obj-hit {
+  stroke: rgba(201, 162, 39, 0.35);
+  fill: rgba(201, 162, 39, 0.03);
+}
+
+.cave-obj.is-selected .obj-hit {
+  stroke: rgba(95, 211, 196, 0.55);
+  fill: rgba(95, 211, 196, 0.05);
+}
+
+.obj-ring {
+  fill: none;
+  stroke: rgba(95, 211, 196, 0.7);
+  stroke-width: 2;
+  stroke-dasharray: 9 8;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.cave-obj.is-selected .obj-ring {
+  opacity: 1;
+  animation: ring-dash 9s linear infinite;
+}
+
+.obj-label {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.cave-obj:hover .obj-label,
+.cave-obj:focus-visible .obj-label,
+.cave-obj.is-selected .obj-label {
+  opacity: 1;
+}
+
+.obj-label-bg {
+  fill: rgba(12, 10, 8, 0.92);
+  stroke: rgba(201, 162, 39, 0.42);
+  stroke-width: 1.5;
+}
+
+.obj-label-title {
+  fill: var(--paper);
+  font-size: 19px;
+  letter-spacing: 0.04em;
+}
+
+.obj-label-sub {
+  fill: var(--text-dim);
+  font-size: 14px;
+  letter-spacing: 0.03em;
+}
+
+.ground-shadow {
+  fill: url(#softShadow);
+  opacity: 0.85;
+}
+
+.far-arches path {
+  fill: #241d17;
+  stroke: #3a2f26;
+  stroke-width: 2;
+  opacity: 0.85;
+}
+
+.far-lights circle {
+  animation: window-flicker 6s ease-in-out infinite;
+}
+
+.window-glow {
+  animation: window-flicker 5s ease-in-out infinite;
+}
+
+.lamp-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lamp-pulse 4.5s ease-in-out infinite;
+}
+
+.lamp-warm {
+  animation-duration: 5.8s;
+}
+
+.beacon {
+  animation: beacon-pulse 3.6s ease-in-out infinite;
+}
+
+.vine {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: vine-sway 7s ease-in-out infinite;
+}
+
+.vine-slow {
+  animation-duration: 9.5s;
+}
+
+.herb-glow {
+  animation: herb-pulse 4s ease-in-out infinite;
+}
+
+.water-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: water-ripple 6s linear infinite;
+  opacity: 0;
+}
+
+.fish {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fish-jump 9s ease-in-out infinite;
+  opacity: 0;
+}
+
+.reed {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: reed-sway 6s ease-in-out infinite;
+}
+
+.crop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: crop-sway 5s ease-in-out infinite;
+}
+
+.forge-glow {
+  animation: forge-pulse 2.6s ease-in-out infinite;
+}
+
+.smoke circle {
+  animation: smoke-rise 7s ease-out infinite;
+}
+
+.mirror-shine {
+  animation: mirror-glint 6s ease-in-out infinite;
+}
+
+.light-beam-svg {
+  animation: beam-breathe 7s ease-in-out infinite;
+}
+
+.mushroom-spot {
+  animation: mushroom-twinkle 4s ease-in-out infinite;
+}
+
+.mote {
+  animation-name: mote-float;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.firefly {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: firefly-wander 10s ease-in-out infinite;
+}
+
+.drip {
+  animation: drip-fall 7s ease-in infinite;
+  opacity: 0;
+}
+
+.bat {
+  animation: bat-fly 28s linear infinite;
+}
+
+.bat-second {
+  animation-duration: 34s;
+  animation-delay: -12s;
+}
+
+@keyframes ring-dash {
+  to {
+    stroke-dashoffset: -170;
+  }
+}
+
+@keyframes window-flicker {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  45% {
+    opacity: 0.62;
+  }
+  55% {
+    opacity: 1;
+  }
+}
+
+@keyframes lamp-pulse {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+}
+
+@keyframes beacon-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes vine-sway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes herb-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes water-ripple {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.55;
+  }
+  80% {
+    opacity: 0.12;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes fish-jump {
+  0%,
+  55% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  62% {
+    opacity: 0.9;
+  }
+  78% {
+    transform: translateY(-16px) rotate(-12deg);
+    opacity: 0.9;
+  }
+  92% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes reed-sway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes crop-sway {
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(1.5deg);
+  }
+}
+
+@keyframes forge-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes smoke-rise {
+  0% {
+    transform: translateY(0);
+    opacity: 0.2;
+  }
+  100% {
+    transform: translateY(-56px);
+    opacity: 0;
+  }
+}
+
+@keyframes mirror-glint {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  45% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes mushroom-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes mote-float {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(40px, -160px);
+    opacity: 0;
+  }
+}
+
+@keyframes firefly-wander {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(30px, -24px);
+  }
+  50% {
+    transform: translate(-20px, -40px);
+  }
+  75% {
+    transform: translate(-34px, -10px);
+  }
+}
+
+@keyframes drip-fall {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.9;
+  }
+  55% {
+    transform: translateY(140px);
+    opacity: 0.9;
+  }
+  70% {
+    transform: translateY(170px);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes bat-fly {
+  0% {
+    transform: translate(200px, 260px) scale(0.7);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.85;
+  }
+  45% {
+    transform: translate(900px, 180px) scale(0.9);
+  }
+  75% {
+    transform: translate(1380px, 320px) scale(0.7);
+  }
+  100% {
+    transform: translate(1600px, 220px) scale(0.6);
+    opacity: 0;
+  }
+}
+
+[data-quality='low'] .cave-ambient-svg,
+[data-quality='low'] .light-beam-svg,
+[data-quality='low'] .lamp-glow {
+  display: none;
+}
+
+.ember {
+  animation: ember-pulse 3s ease-in-out infinite;
+}
+
+.crystal {
+  animation: crystal-pulse 5s ease-in-out infinite;
+}
+
+.lily {
+  animation: lily-drift 9s ease-in-out infinite;
+}
+
+.stream-shimmer {
+  animation: stream-flow 4s ease-in-out infinite;
+}
+
+@keyframes ember-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes crystal-pulse {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes lily-drift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(5px, -2px);
+  }
+}
+
+@keyframes stream-flow {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+[data-quality='medium'] .mote,
+[data-quality='medium'] .firefly {
+  display: none;
+}
