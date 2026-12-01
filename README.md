@@ -92,11 +92,23 @@ grep VITE_SUPABASE_ANON_KEY .env.local   # не должно быть sb_secret_
 ## Деплой на GitHub Pages
 
 1. Репозиторий: `B1uesman/MoriaFarm`, production-ветка `main`.
-2. **Settings → Secrets and variables → Actions**: добавьте `VITE_SUPABASE_URL` и
-   `VITE_SUPABASE_ANON_KEY`.
+2. **Settings → Secrets and variables → Actions → Repository secrets**: добавьте
+   `VITE_SUPABASE_URL` и `VITE_SUPABASE_ANON_KEY`.
+   Резервный вариант — один секрет `SUPABASE`, где URL и публичный ключ лежат двумя
+   строками (или через пробел в одной строке). Секреты уровня Environment
+   (`github-pages`) шагу сборки недоступны — они нужны только шагу деплоя.
 3. **Settings → Pages → Source**: `GitHub Actions`.
 4. Push в `main` запускает [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml:1):
-   установка зависимостей, сборка с `base: './'`, публикация `dist`.
+   проверка конфигурации Supabase, установка зависимостей, сборка с `base: './'`,
+   публикация `dist`.
+
+Шаг `Resolve Supabase config` останавливает сборку с понятной ошибкой, если:
+
+- не заданы URL или ключ;
+- URL не начинается с `https://`;
+- в ключе лежит `sb_secret_...` (такой ключ обошёл бы RLS и утёк бы в бандл).
+
+Без этой проверки сайт молча публиковался бы в демо-режиме без экрана входа.
 
 `base: './'` не зависит от имени репозитория, поэтому ссылка вида
 `https://<user>.github.io/MoriaFarm/` работает без правок конфига.
