@@ -464,10 +464,10 @@ select.field-input option {
   z-index: 30;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
   flex-wrap: wrap;
-  padding: 10px 16px;
-  padding-top: max(10px, env(safe-area-inset-top));
+  padding: 8px 14px;
+  padding-top: max(8px, env(safe-area-inset-top));
   background: linear-gradient(180deg, rgba(36, 29, 26, 0.98), rgba(16, 13, 12, 0.98));
   border-bottom: 1px solid rgba(201, 162, 39, 0.28);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
@@ -515,9 +515,9 @@ select.field-input option {
 
 .topbar-plates {
   display: flex;
-  gap: 10px;
+  gap: 6px;
   flex-wrap: wrap;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   order: 3;
 }
 
@@ -525,8 +525,8 @@ select.field-input option {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 3px;
-  padding: 5px 10px;
+  gap: 2px;
+  padding: 4px 8px;
   border: 1px solid var(--frame-border);
   border-radius: 8px;
   background: rgba(10, 8, 7, 0.55);
@@ -550,7 +550,7 @@ select.field-input option {
 .calendar-body {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -569,7 +569,7 @@ select.field-input option {
 
 /* Фрейм числа в верхней панели: цвета из moria-letopis-den-68.html */
 .plate-treasures .field-control {
-  width: 132px;
+  width: 110px;
   border: 1px solid #2a3648;
   border-radius: 10px;
   background: #0e1420;
@@ -630,13 +630,21 @@ select.field-input option {
 
 .calendar-actions {
   display: flex;
-  gap: 6px;
+  gap: 4px;
+}
+
+/* Компактные кнопки в шапке, чтобы всё влезало в одну строку на ≥1280px. */
+.topbar .btn-small {
+  min-height: 28px;
+  padding: 3px 8px;
+  font-size: 0.7rem;
+  white-space: nowrap;
 }
 
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin-left: auto;
   order: 4;
 }
@@ -978,9 +986,9 @@ select.field-input option {
 .farm-toolbar {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
   flex-wrap: wrap;
-  padding: 10px 16px;
+  padding: 8px 12px;
   background: linear-gradient(180deg, rgba(26, 22, 18, 0.9), rgba(14, 12, 10, 0.6));
   border-bottom: 1px solid rgba(201, 162, 39, 0.18);
 }
@@ -1871,7 +1879,7 @@ select.field-input option {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 16px 16px 12px;
+  padding: 12px 14px 10px;
   border-bottom: 1px solid rgba(201, 162, 39, 0.2);
 }
 
@@ -1909,10 +1917,10 @@ select.field-input option {
   flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 14px 16px 22px;
+  padding: 12px 14px 16px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
 }
 
 .panel-description {
@@ -2145,12 +2153,12 @@ select.field-input option {
 }
 
 .modal-body {
-  padding: 16px 18px 20px;
+  padding: 12px 14px 16px;
   overflow-y: auto;
   overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
 }
 
 .barn-toolbar {
@@ -2784,7 +2792,7 @@ select.field-input option {
   }
 
   .plate-treasures .field-control {
-    width: 112px;
+    width: 96px;
   }
 
   .side-panel {
@@ -2798,9 +2806,8 @@ select.field-input option {
 
 @media (max-width: 900px) {
   .farm-meta {
-    margin-left: 0;
-    width: 100%;
-    justify-content: space-between;
+    width: auto;
+    margin-left: auto;
   }
 
   .side-panel {
@@ -2816,7 +2823,7 @@ select.field-input option {
   .topbar {
     padding: 5px 10px;
     padding-top: max(5px, env(safe-area-inset-top));
-    gap: 6px 8px;
+    gap: 6px;
   }
 
   .topbar-brand {
@@ -2825,23 +2832,25 @@ select.field-input option {
 
   .topbar-actions {
     order: 2;
-    gap: 5px;
-    flex-wrap: wrap;
+    gap: 4px;
+    flex-wrap: nowrap;
     justify-content: flex-end;
+    margin-left: auto;
   }
 
   /* Компактнее тач-таргеты в строке действий, чтобы шапка была ниже. */
   .topbar-actions .btn {
     min-height: 38px;
+    min-width: 38px;
     padding: 5px 8px;
     font-size: 0.74rem;
     white-space: nowrap;
   }
 
   .topbar-plates {
-    order: 3;
+    order: 4;
     flex: 1 1 100%;
-    gap: 7px;
+    gap: 6px;
   }
 
   .plate {
@@ -2867,8 +2876,13 @@ select.field-input option {
     min-width: 0;
   }
 
-  .plate-calendar {
+  .plate-provisions {
     flex: 1 1 54%;
+    min-width: 0;
+  }
+
+  .plate-calendar {
+    flex: 1 1 100%;
     min-width: 0;
   }
 
@@ -2892,9 +2906,9 @@ select.field-input option {
   }
 
   .brand-rune {
-    width: 34px;
-    height: 34px;
-    font-size: 1rem;
+    width: 32px;
+    height: 32px;
+    font-size: 0.95rem;
   }
 
   .brand-text b {
@@ -2931,8 +2945,13 @@ select.field-input option {
   }
 
   .sync-badge {
-    padding: 3px 7px;
+    padding: 3px;
     font-size: 0.6rem;
+  }
+
+  /* На мобильных SyncBadge — только цветная точка. */
+  .sync-badge .sync-text {
+    display: none;
   }
 
   .calendar-actions .btn {
@@ -2949,7 +2968,7 @@ select.field-input option {
     right: 0;
     bottom: 0;
     width: auto;
-    height: 68dvh;
+    height: 62dvh;
     border: 1px solid var(--frame-border);
     border-bottom: none;
     border-radius: 16px 16px 0 0;
@@ -5577,7 +5596,7 @@ select.field-input option {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px;
+  padding: 5px 9px;
   border: 1px solid var(--frame-border);
   border-radius: 8px;
   background: rgba(10, 8, 7, 0.5);
@@ -5717,17 +5736,17 @@ select.field-input option {
 }
 
 @media (max-width: 767px) {
-  /* Навигация по разделам: отдельная строка под плашками, руны скрыты, видны названия. */
+  /* Навигация по разделам: строка под действиями, руны скрыты, видны названия. */
   .screen-nav {
     margin-left: 0;
     width: 100%;
-    order: 4;
+    order: 3;
   }
 
   .screen-tab {
     flex: 1;
     justify-content: center;
-    min-height: 44px;
+    min-height: 40px;
     white-space: nowrap;
   }
 
@@ -5739,13 +5758,13 @@ select.field-input option {
     display: inline;
   }
 
-  /* Action-кнопки: на мобильных текст вместо рун. */
+  /* Action-кнопки: на мобильных компактные иконки (руны), текст скрыт. */
   .topbar-actions .action-rune {
-    display: none;
+    display: inline;
   }
 
   .topbar-actions .btn-text {
-    display: inline;
+    display: none;
   }
 
   .recipe-row {

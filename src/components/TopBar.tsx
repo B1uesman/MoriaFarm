@@ -37,7 +37,7 @@ function SyncBadge() {
   return (
     <span className={`sync-badge sync-${status}`} title="Состояние синхронизации">
       <i />
-      {SYNC_LABEL[status]}
+      <span className="sync-text">{SYNC_LABEL[status]}</span>
     </span>
   );
 }
@@ -231,6 +231,7 @@ export function TopBar({
             showToast(result.message, result.ok ? 'success' : 'info');
           }}
           disabled={undoDepth === 0}
+          aria-label="Отменить последнее действие"
           title={undoDepth > 0 ? `Отменить последнее действие (${undoDepth})` : 'Нет действий для отмены'}
         >
           <span aria-hidden="true">↶</span>
@@ -240,13 +241,14 @@ export function TopBar({
           type="button"
           className="btn btn-ghost barn-btn"
           onClick={() => setBarnOpen(true)}
+          aria-label="Амбар и кухня"
           title="Амбар и кухня"
         >
           <span className="action-rune" aria-hidden="true">ᛟ</span>
           <span className="btn-text">Амбар</span>
           <span className="badge">{barnTotal}</span>
         </button>
-        <button type="button" className="btn btn-ghost" onClick={() => setProjectsOpen(true)}>
+        <button type="button" className="btn btn-ghost" onClick={() => setProjectsOpen(true)} aria-label="Проекты">
           <span className="action-rune" aria-hidden="true">ᛊ</span>
           <span className="btn-text">Проекты</span>
         </button>
@@ -256,6 +258,7 @@ export function TopBar({
           className="btn btn-ghost menu-btn"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-expanded={menuOpen}
+          aria-label="Меню"
           title="Меню"
         >
           <span aria-hidden="true">☰</span>
