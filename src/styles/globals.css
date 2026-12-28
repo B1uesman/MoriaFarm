@@ -525,20 +525,22 @@ select.field-input option {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 2px;
-  padding: 4px 8px;
+  gap: 4px;
+  padding: 5px 9px;
   border: 1px solid var(--frame-border);
   border-radius: 8px;
   background: rgba(10, 8, 7, 0.55);
   box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45);
 }
 
+/* Подписи плашек — типографика как .card-label в летописи. */
 .plate-label {
   color: var(--text-dim);
-  font-size: 0.6rem;
+  font-weight: 800;
+  font-size: 0.62rem;
+  line-height: 1;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  opacity: 0.85;
 }
 
 .treasure-row {
@@ -2826,8 +2828,13 @@ select.field-input option {
     gap: 6px;
   }
 
+  /* Строка 1: бренд (только руна) + строка действий. */
   .topbar-brand {
     order: 1;
+  }
+
+  .brand-text {
+    display: none;
   }
 
   .topbar-actions {
@@ -2838,62 +2845,46 @@ select.field-input option {
     margin-left: auto;
   }
 
-  /* Компактнее тач-таргеты в строке действий, чтобы шапка была ниже. */
+  /* Компактный тач-таргет в строке действий. */
   .topbar-actions .btn {
-    min-height: 38px;
-    min-width: 38px;
-    padding: 5px 8px;
-    font-size: 0.74rem;
+    min-height: 36px;
+    min-width: 36px;
+    padding: 4px 8px;
+    font-size: 0.72rem;
     white-space: nowrap;
   }
 
+  /* Строки 3–4: счётчики — ровная сетка 2 колонки, календарь на всю ширину. */
   .topbar-plates {
     order: 4;
     flex: 1 1 100%;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
   }
 
   .plate {
-    flex: 1;
-    justify-content: space-between;
-    gap: 6px;
-    padding: 3px 6px;
+    gap: 4px;
+    padding: 4px 8px;
     min-width: 0;
   }
 
-  .plate-label,
   .coin {
     display: none;
   }
 
-  .calendar-body {
-    gap: 6px;
-    flex-wrap: nowrap;
-  }
-
-  .plate-treasures {
-    flex: 1 1 46%;
-    min-width: 0;
-  }
-
-  .plate-provisions {
-    flex: 1 1 54%;
-    min-width: 0;
-  }
-
-  .plate-calendar {
-    flex: 1 1 100%;
-    min-width: 0;
-  }
-
+  /* Поле сокровищ: −/+ рядом с числом, без растяжения в пустоту. */
   .plate-treasures .field-control {
-    width: 100%;
+    width: auto;
+    flex: 0 1 auto;
     min-width: 0;
     gap: 0;
     padding: 1px;
   }
 
   .plate-treasures .field-input {
+    flex: 1 1 auto;
     min-width: 0;
     padding: 2px 2px;
     font-size: 0.92rem;
@@ -2905,22 +2896,20 @@ select.field-input option {
     font-size: 0.9rem;
   }
 
+  .plate-calendar {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .calendar-body {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
   .brand-rune {
     width: 32px;
     height: 32px;
     font-size: 0.95rem;
-  }
-
-  .brand-text b {
-    font-size: 0.92rem;
-  }
-
-  .brand-text small {
-    display: none;
-  }
-
-  .btn-text {
-    display: none;
   }
 
   .hide-sm {
@@ -2954,8 +2943,15 @@ select.field-input option {
     display: none;
   }
 
+  /* Кнопки календаря растягиваются на всю плашку — без пустоты справа. */
+  .calendar-actions {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
   .calendar-actions .btn {
-    min-height: 30px;
+    flex: 1;
+    min-height: 32px;
     padding: 3px 6px;
     font-size: 0.64rem;
     white-space: nowrap;
@@ -3082,10 +3078,6 @@ select.field-input option {
 @media (max-height: 560px) and (orientation: landscape) {
   .topbar {
     padding: 5px 10px;
-  }
-
-  .plate-label {
-    display: none;
   }
 
   .side-panel {
@@ -5736,8 +5728,11 @@ select.field-input option {
 }
 
 @media (max-width: 767px) {
-  /* Навигация по разделам: строка под действиями, руны скрыты, видны названия. */
+  /* Строка 2: навигация по разделам — ровная grid-сетка, руны скрыты. */
   .screen-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
     margin-left: 0;
     width: 100%;
     order: 3;
@@ -5758,12 +5753,16 @@ select.field-input option {
     display: inline;
   }
 
-  /* Action-кнопки: на мобильных компактные иконки (руны), текст скрыт. */
+  /* Амбар и Проекты — текстом; Отменить — только иконка ↶. */
   .topbar-actions .action-rune {
-    display: inline;
+    display: none;
   }
 
   .topbar-actions .btn-text {
+    display: inline;
+  }
+
+  .undo-btn .btn-text {
     display: none;
   }
 

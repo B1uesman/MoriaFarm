@@ -225,7 +225,7 @@ export function TopBar({
         <SyncBadge />
         <button
           type="button"
-          className="btn btn-ghost barn-btn"
+          className="btn btn-ghost barn-btn undo-btn"
           onClick={() => {
             const result = undo();
             showToast(result.message, result.ok ? 'success' : 'info');
