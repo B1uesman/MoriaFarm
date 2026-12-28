@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { useGameStore } from '../store';
-import { projectPercent } from '../data';
 import { clampPlacement, type CavePlacement } from '../caveLayout';
 import { IsoStage } from './iso/IsoStage';
 import { IsoZone } from './iso/IsoZone';
@@ -12,14 +11,12 @@ import { SceneIcon } from './iso/SceneIcon';
 import {
   CAVE_ART,
   CAVE_ICON_DEFAULT_SIZE,
-  PROJECT_ICON_FALLBACK,
   type CaveArt,
 } from './iso/zoneIcons';
 
 const GRID_W = 26;
 const GRID_H = 20;
-const ZONE_W = 224;
-const ZONE_H = 268;
+
 
 function toGrid(x: number, y: number): [number, number] {
   return [(x + 2 * y) / 128, (2 * y - x) / 128];
@@ -61,11 +58,6 @@ export function CaveScene() {
   const quality = useGameStore((state) => state.quality);
   const moveCaveObject = useGameStore((state) => state.moveCaveObject);
 
-  const percentOf = (id?: string) => {
-    const project = id ? data.projects.find((item) => item.id === id) : undefined;
-    return project ? projectPercent(project) : 0;
-  };
-
   const objectById = (id: string) => data.cave.find((item) => item.id === id);
   const titleOf = (id: string) => objectById(id)?.title ?? id;
   const subtitleOf = (id: string) => objectById(id)?.subtitle ?? '';
@@ -95,8 +87,9 @@ export function CaveScene() {
           id={id}
           x={placement.x}
           y={placement.y}
-          width={ZONE_W}
-          height={ZONE_H}
+          width={iconSize}
+          height={iconSize}
+          labelDy={-14}
           title={title}
           subtitle={subtitle}
           selected={selectedId === id}
@@ -123,49 +116,6 @@ export function CaveScene() {
     const fallback: CavePlacement = { x: object.x * 10, y: object.y * 10 };
     addZone(object.id, layoutFor(object.id, fallback), art, object.title, object.subtitle);
   });
-
-  data.projects
-    .filter((project) => project.custom)
-    .forEach((project, index) => {
-      const percent = projectPercent(project);
-      // Значок не привязан к плоскостям фона: новая точка — просто свободное
-      // место рядом с центром, дальше проект можно перетащить куда угодно.
-      const fallback: CavePlacement = {
-        x: -160 + (index % 5) * 240,
-        y: 320 + Math.floor(index / 5) * 200,
-      };
-      const placement = layoutFor(project.id, fallback);
-      const [gx, gy] = toGrid(placement.x, placement.y);
-      const iconSize = project.icon?.size ?? CAVE_ICON_DEFAULT_SIZE;
-      zones.push({
-        depth: isoDepth(gx, gy) + 2,
-        node: (
-          <IsoZone
-            key={project.id}
-            id={project.id}
-            x={placement.x}
-            y={placement.y}
-            width={ZONE_W}
-            height={ZONE_H}
-            title={project.title}
-            subtitle={`${percent}% · ${project.currentStep}/${project.steps}`}
-            selected={selection?.type === 'project' && selection.id === project.id}
-            pinned={placement.pinned}
-            draggable
-            auraWidth={Math.max(180, iconSize + 40)}
-            onSelect={(id) => select({ type: 'project', id })}
-            onMove={moveCaveObject}
-          >
-            <ellipse cx={0} cy={6} rx={96} ry={30} fill="url(#isoContact)" />
-            <SceneIcon
-              icon={project.icon}
-              fallback={PROJECT_ICON_FALLBACK[project.category] ?? 'smithy'}
-              defaultSize={CAVE_ICON_DEFAULT_SIZE}
-            />
-          </IsoZone>
-        ),
-      });
-    });
 
   return (
     <div className="cave-scene iso-cave">

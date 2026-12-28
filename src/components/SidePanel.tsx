@@ -1,54 +1,65 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGameStore } from '../store';
-import { RESOURCES, RESOURCE_BY_KEY, projectPercent, projectStage } from '../data';
-import type { FarmElement, Project, ResourceKey } from '../types';
-import { CAVE_ART, CAVE_ICON_DEFAULT_SIZE, PROJECT_ICON_FALLBACK } from '../scenes/iso/zoneIcons';
+import { planById, planPercent, planStage, resourceByKey } from '../data';
+import {
+  FARM_AREA_MAX_H,
+  FARM_AREA_MAX_W,
+  FARM_AREA_MIN,
+  clampFarmArea,
+} from '../farmLayout';
+import type { FarmElement, JournalEntry, ResourceKey } from '../types';
+import { CAVE_ART, CAVE_ICON_DEFAULT_SIZE } from '../scenes/iso/zoneIcons';
 import { IconPicker } from './IconPicker';
 import { NumberField, ProgressBar, RuneBadge, Slider } from './ui';
 
-function ProjectBlock({ project }: { project: Project }) {
+/** Блок плана летописи: прогресс, стоимость шага, шаг вперёд. */
+function PlanBlock({ plan }: { plan: JournalEntry }) {
   const treasures = useGameStore((s) => s.data.treasures);
-  const updateProject = useGameStore((s) => s.updateProject);
-  const setProjectStep = useGameStore((s) => s.setProjectStep);
-  const buildNextStep = useGameStore((s) => s.buildNextStep);
+  const buildPlanStep = useGameStore((s) => s.buildPlanStep);
+  const changeEntryProgress = useGameStore((s) => s.changeEntryProgress);
+  const setEntryCost = useGameStore((s) => s.setEntryCost);
   const showToast = useGameStore((s) => s.showToast);
 
-  const complete = project.currentStep >= project.steps;
-  const affordable = treasures >= project.costPerStep;
+  const percent = planPercent(plan);
+  const cost = plan.costPerStep ?? 0;
+  const complete = percent >= 100;
+  const affordable = treasures >= cost;
 
   return (
     <section className="panel-section project-block">
       <h3 className="section-title">
-        Строительство <span className="section-note">{projectStage(project)}</span>
+        Строительство <span className="section-note">{planStage(percent)}</span>
       </h3>
 
-      <ProgressBar current={project.currentStep} steps={project.steps} />
+      <ProgressBar current={Math.round(percent / 10)} steps={10} />
 
-      <Slider
-        label="Текущий шаг"
-        value={project.currentStep}
-        min={0}
-        max={project.steps}
-        onChange={(value) => setProjectStep(project.id, value)}
-      />
-
-      <div className="panel-row">
-        <NumberField
-          label="Всего шагов"
-          value={project.steps}
-          min={1}
-          max={60}
-          onChange={(value) => updateProject(project.id, { steps: value })}
-        />
-        <NumberField
-          label="Сокровищ за шаг"
-          value={project.costPerStep}
-          min={0}
-          max={9999}
-          step={5}
-          onChange={(value) => updateProject(project.id, { costPerStep: value })}
-        />
+      <div className="panel-actions plan-step-actions">
+        <button
+          type="button"
+          className="btn btn-small"
+          disabled={percent <= 0}
+          onClick={() => changeEntryProgress(plan.id, -10)}
+        >
+          −10%
+        </button>
+        <button
+          type="button"
+          className="btn btn-small"
+          disabled={complete}
+          onClick={() => changeEntryProgress(plan.id, 10)}
+        >
+          +10%
+        </button>
       </div>
+
+      <NumberField
+        label="Сокровищ за шаг"
+        value={cost}
+        min={0}
+        max={9999}
+        step={5}
+        onChange={(value) => setEntryCost(plan.id, value)}
+      />
 
       <div className="panel-actions">
         <button
@@ -56,29 +67,18 @@ function ProjectBlock({ project }: { project: Project }) {
           className="btn btn-primary btn-wide"
           disabled={complete || !affordable}
           onClick={() => {
-            const result = buildNextStep(project.id);
-            showToast(result.message, result.ok ? 'success' : 'error');
+            const result = buildPlanStep(plan.id);
+            showToast(result.message, result.tone ?? (result.ok ? 'success' : 'error'));
           }}
         >
-          {complete
-            ? 'Проект завершён'
-            : `Шаг вперёд · −${project.costPerStep} сокровищ`}
-        </button>
-        <button
-          type="button"
-          className="btn btn-small"
-          disabled={project.currentStep === 0}
-          onClick={() => setProjectStep(project.id, project.currentStep - 1)}
-          title="Откатить шаг без возврата сокровищ"
-        >
-          −1 шаг
+          {complete ? 'Проект завершён' : `Шаг вперёд · −${cost} сокровищ`}
         </button>
       </div>
 
       {!complete && !affordable ? (
-        <p className="hint">Не хватает сокровищ: нужно {project.costPerStep}.</p>
+        <p className="hint">Не хватает сокровищ: нужно {cost}.</p>
       ) : null}
-      <p className="hint">Готовность {projectPercent(project)}% · шаг {project.costPerStep} сокровищ.</p>
+      <p className="hint">Готовность {percent}% · шаг {cost} сокровищ.</p>
     </section>
   );
 }
@@ -87,15 +87,22 @@ function FarmDetails({ element }: { element: FarmElement }) {
   const mutate = useGameStore((s) => s.mutate);
   const setFarmCount = useGameStore((s) => s.setFarmCount);
   const setFarmOutput = useGameStore((s) => s.setFarmOutput);
+  const setFarmArea = useGameStore((s) => s.setFarmArea);
+  const removeFarmElement = useGameStore((s) => s.removeFarmElement);
   const setScreen = useGameStore((s) => s.setScreen);
+  const closeSelection = useGameStore((s) => s.closeSelection);
+  const showToast = useGameStore((s) => s.showToast);
+  const resources = useGameStore((s) => s.data.resources);
   const [addKey, setAddKey] = useState('');
 
   const products = Object.keys(element.outputPerDay) as ResourceKey[];
-  const available = RESOURCES.filter((item) => !(item.key in element.outputPerDay));
+  const meta = resourceByKey(resources);
+  const available = resources.filter((item) => !(item.key in element.outputPerDay));
   const dailyTotal = products.reduce(
     (sum, key) => sum + (element.outputPerDay[key] ?? 0),
     0,
   );
+  const area = clampFarmArea(element.area);
 
   const removeProduct = (key: ResourceKey) => {
     mutate((data) => ({
@@ -131,19 +138,57 @@ function FarmDetails({ element }: { element: FarmElement }) {
       </section>
 
       <section className="panel-section">
+        <h3 className="section-title">Размер зоны</h3>
+        <p className="hint">
+          Перетаскивайте зону по сетке фермы, тяните бирюзовую ручку, чтобы изменить размер.
+        </p>
+        <div className="panel-row">
+          <NumberField
+            label="Ширина"
+            value={area.w}
+            min={FARM_AREA_MIN}
+            max={FARM_AREA_MAX_W}
+            onChange={(value) => setFarmArea(element.id, { ...area, w: value })}
+          />
+          <NumberField
+            label="Высота"
+            value={area.h}
+            min={FARM_AREA_MIN}
+            max={FARM_AREA_MAX_H}
+            onChange={(value) => setFarmArea(element.id, { ...area, h: value })}
+          />
+        </div>
+        <div className="panel-actions">
+          <button
+            type="button"
+            className="btn btn-ghost btn-small"
+            onClick={() => {
+              if (window.confirm(`Удалить «${element.title}» с фермы?`)) {
+                removeFarmElement(element.id);
+                closeSelection();
+                showToast('Зона удалена', 'warn');
+              }
+            }}
+          >
+            Удалить зону
+          </button>
+        </div>
+      </section>
+
+      <section className="panel-section">
         <h3 className="section-title">
           Продукция за день <span className="section-note">{dailyTotal} ед.</span>
         </h3>
 
         <div className="output-list">
           {products.map((key) => {
-            const meta = RESOURCE_BY_KEY[key];
+            const info = meta[key];
             const value = element.outputPerDay[key] ?? 0;
             return (
               <div key={key} className="output-row">
                 <span className="output-name">
-                  <span className="output-rune">{meta.rune}</span>
-                  {meta.label}
+                  <span className="output-rune">{info?.rune ?? '•'}</span>
+                  {info?.label ?? key}
                 </span>
                 <NumberField
                   value={value}
@@ -156,7 +201,7 @@ function FarmDetails({ element }: { element: FarmElement }) {
                   type="button"
                   className="icon-btn icon-btn-small"
                   onClick={() => removeProduct(key)}
-                  aria-label={`Убрать ${meta.label}`}
+                  aria-label={`Убрать ${info?.label ?? key}`}
                   title="Убрать продукт"
                 >
                   ✕
@@ -221,7 +266,6 @@ export function SidePanel() {
   const setCavePinned = useGameStore((s) => s.setCavePinned);
   const resetCaveLayout = useGameStore((s) => s.resetCaveLayout);
   const setCaveIcon = useGameStore((s) => s.setCaveIcon);
-  const setProjectIcon = useGameStore((s) => s.setProjectIcon);
   const touchStart = useRef<number | null>(null);
   const panelRef = useRef<HTMLElement>(null);
 
@@ -231,8 +275,6 @@ export function SidePanel() {
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node | null;
       if (!target || panelRef.current?.contains(target)) return;
-      // Клик по объекту сцены не закрывает панель: так удобнее перетаскивать,
-      // а выбор другого объекта сам обновит содержимое панели.
       if (target instanceof Element && target.closest('.iso-obj')) return;
       closeSelection();
     };
@@ -252,26 +294,14 @@ export function SidePanel() {
   const cave = selection.type === 'cave' ? data.cave.find((item) => item.id === selection.id) : null;
   const farmElement =
     selection.type === 'farm' ? data.farm.find((item) => item.id === selection.id) : null;
-  const directProject =
-    selection.type === 'project' ? data.projects.find((item) => item.id === selection.id) : null;
-  const project = directProject ?? (cave?.projectId
-    ? data.projects.find((item) => item.id === cave.projectId) ?? null
-    : null);
+  const plan = cave?.projectId ? planById(data.entries, cave.projectId) : undefined;
 
-  if (!cave && !farmElement && !directProject) return null;
+  if (!cave && !farmElement) return null;
 
-  const rune = cave?.rune ?? (farmElement ? 'ᚠ' : 'ᛊ');
-  const title = cave?.title ?? farmElement?.title ?? directProject?.title ?? '';
+  const rune = cave?.rune ?? 'ᚠ';
+  const title = cave?.title ?? farmElement?.title ?? '';
   const subtitle =
-    cave?.subtitle ?? (farmElement ? 'Элемент фермы' : directProject ? projectStage(directProject) : '');
-
-  // У проектов значок хранится в общей раскладке: ферма — под ключом farm-project.
-  const projectLayoutKey = directProject
-    ? directProject.id === 'farm'
-      ? 'farm-project'
-      : directProject.id
-    : null;
-  const projectPlacement = projectLayoutKey ? data.caveLayout[projectLayoutKey] : undefined;
+    cave?.subtitle ?? (farmElement ? 'Элемент фермы' : '');
 
   return (
     <aside
@@ -355,54 +385,7 @@ export function SidePanel() {
 
         {farmElement ? <FarmDetails element={farmElement} /> : null}
 
-        {project ? (
-          <>
-            {directProject ? (
-              <p className="panel-description">{directProject.description}</p>
-            ) : null}
-            {directProject && (directProject.custom || directProject.id === 'farm') ? (
-              <section className="panel-section">
-                <h3 className="section-title">Значок проекта</h3>
-                <p className="hint">
-                  Значок показывается на карте пещеры и на ферме. Можно загрузить свой, изменить
-                  размер и повернуть.
-                </p>
-                <IconPicker
-                  value={directProject.icon}
-                  fallback={PROJECT_ICON_FALLBACK[directProject.category] ?? 'smithy'}
-                  defaultSize={CAVE_ICON_DEFAULT_SIZE}
-                  onChange={(icon) => setProjectIcon(directProject.id, icon)}
-                />
-              </section>
-            ) : null}
-            {directProject && projectLayoutKey ? (
-              <section className="panel-section">
-                <h3 className="section-title">Расположение</h3>
-                <p className="hint">
-                  Значок можно перетащить в любое место карты. Закреплённый значок остаётся на
-                  месте.
-                </p>
-                <div className="panel-actions">
-                  <button
-                    type="button"
-                    className="btn btn-small"
-                    onClick={() => setCavePinned(projectLayoutKey, !projectPlacement?.pinned)}
-                  >
-                    {projectPlacement?.pinned ? 'Открепить' : 'Закрепить'}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-small"
-                    onClick={resetCaveLayout}
-                  >
-                    Сбросить все
-                  </button>
-                </div>
-              </section>
-            ) : null}
-            <ProjectBlock project={project} />
-          </>
-        ) : null}
+        {plan ? <PlanBlock plan={plan} /> : null}
 
         {cave?.farmEntry ? (
           <button

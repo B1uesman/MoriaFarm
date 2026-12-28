@@ -7,10 +7,12 @@ import { TopBar } from './components/TopBar';
 import { LoginScreen } from './components/LoginScreen';
 import { SidePanel } from './components/SidePanel';
 import { BarnPanel } from './components/BarnPanel';
+import { CraftPanel } from './components/CraftPanel';
 import { ProjectsPanel } from './components/ProjectsPanel';
 import { Toasts } from './components/ui';
 import { CaveScene } from './scenes/CaveScene';
 import { FarmScene } from './scenes/FarmScene';
+import { ChronicleScene } from './scenes/ChronicleScene';
 
 const QUALITY_KEY = 'moria-farm-quality';
 
@@ -66,18 +68,18 @@ export default function App() {
     localStorage.setItem(QUALITY_KEY, quality);
   }, [quality]);
 
-  // Прямые ссылки: ?screen=farm, ?type=farm&select=goats, ?select=tower
+  // Прямые ссылки: ?screen=farm|cave|chronicle, ?type=farm&select=goats, ?select=tower
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const screenParam = params.get('screen');
-    if (screenParam === 'farm' || screenParam === 'cave') {
+    if (screenParam === 'farm' || screenParam === 'cave' || screenParam === 'chronicle') {
       useGameStore.getState().setScreen(screenParam);
     }
     const selectParam = params.get('select');
     if (selectParam) {
       const type = params.get('type');
       useGameStore.getState().select({
-        type: type === 'farm' ? 'farm' : type === 'project' ? 'project' : 'cave',
+        type: type === 'farm' ? 'farm' : 'cave',
         id: selectParam,
       });
     }
@@ -111,11 +113,12 @@ export default function App() {
       ) : null}
 
       <main className={`stage stage-${screen}`}>
-        {screen === 'cave' ? <CaveScene /> : <FarmScene />}
+        {screen === 'cave' ? <CaveScene /> : screen === 'farm' ? <FarmScene /> : <ChronicleScene />}
         <SidePanel />
       </main>
 
       <BarnPanel />
+      <CraftPanel />
       <ProjectsPanel />
       <Toasts />
     </div>

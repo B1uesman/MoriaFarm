@@ -195,8 +195,18 @@ export function Barn({ x, y, scale = 1 }: { x: number; y: number; scale?: number
 export function WaterPond({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   return (
     <g transform={`translate(${x},${y}) scale(${scale})`}>
-      <path d="M-150 0 Q-150 -46 -70 -70 Q20 -96 108 -64 Q170 -40 164 4 Q158 50 74 72 Q-24 96 -104 66 Q-150 44 -150 0 Z" fill="#1d1712" stroke="#332a22" strokeWidth="4" />
-      <path d="M-132 0 Q-132 -36 -62 -56 Q24 -78 96 -52 Q146 -32 142 2 Q138 40 66 58 Q-18 78 -90 52 Q-132 34 -132 0 Z" fill="url(#isoWater)" stroke="#2f4a45" strokeWidth="3" />
+      {/* Контактная тень пруда на земле. */}
+      <ellipse cx="0" cy="10" rx="185" ry="80" fill="url(#isoContact)" opacity="0.7" />
+      {/* Береговая кайма: ил/песок вокруг воды. */}
+      <path d="M-166 0 Q-166 -54 -76 -80 Q22 -108 118 -72 Q186 -46 180 4 Q174 56 82 80 Q-26 106 -114 74 Q-166 50 -166 0 Z" fill="url(#pondShore)" stroke="#463a26" strokeWidth="3" opacity="0.95" />
+      {/* Влажное кольцо у самой воды. */}
+      <path d="M-150 0 Q-150 -48 -70 -72 Q20 -98 108 -66 Q170 -42 164 4 Q158 52 74 74 Q-24 98 -104 68 Q-150 46 -150 0 Z" fill="#241d14" stroke="#332a22" strokeWidth="4" />
+      {/* Вода с градиентом глубины: центр глубже, края светлее. */}
+      <path d="M-132 0 Q-132 -36 -62 -56 Q24 -78 96 -52 Q146 -32 142 2 Q138 40 66 58 Q-18 78 -90 52 Q-132 34 -132 0 Z" fill="url(#pondDepth)" stroke="#2f4a45" strokeWidth="3" />
+      {/* Светлая мелководная кромка по периметру воды. */}
+      <path d="M-132 0 Q-132 -36 -62 -56 Q24 -78 96 -52 Q146 -32 142 2 Q138 40 66 58 Q-18 78 -90 52 Q-132 34 -132 0 Z" fill="none" stroke="#3f8a7c" strokeWidth="5" opacity="0.35" />
+      {/* Блик лучей на воде. */}
+      <path d="M-40 -50 Q10 -58 60 -44 Q30 -30 -20 -34 Z" fill="#bfeee2" opacity="0.14" />
       <path d="M-118 -4 Q-118 -28 -56 -44 Q24 -62 84 -40" stroke="#7fe0d2" strokeWidth="3" fill="none" opacity="0.4" />
       <ellipse cx="-20" cy="10" rx="90" ry="28" fill="url(#isoWaterShine)" />
       {[
@@ -227,6 +237,34 @@ export function WaterPond({ x, y, scale = 1 }: { x: number; y: number; scale?: n
         </g>
       ))}
       <ellipse cx="-30" cy="4" rx="120" ry="40" fill="url(#isoGlowTeal)" opacity="0.18" />
+    </g>
+  );
+}
+
+/** Вертикальная скальная глыба для пояса уступов по краю поля. */
+export function CaveRockWall({ x, y, scale = 1, flip = false }: ArtProps) {
+  return (
+    <g transform={`translate(${x},${y}) scale(${flip ? -scale : scale}, ${scale})`}>
+      <Shadow x={0} y={2} rx={42} ry={13} />
+      <path d="M-40 0 L-34 -46 L-40 -78 L-18 -128 L2 -96 L18 -142 L34 -84 L40 -40 L36 0 Z" fill="url(#isoRock)" stroke="#2a221b" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M-18 -128 L-14 -60 L-20 0" stroke="#332a21" strokeWidth="2" fill="none" opacity="0.7" />
+      <path d="M18 -142 L14 -70 L20 -6" stroke="#241d16" strokeWidth="2" fill="none" opacity="0.65" />
+      <path d="M-34 -46 L-6 -54 M18 -84 L38 -76" stroke="#3a3026" strokeWidth="1.6" opacity="0.5" />
+      <ellipse cx="-2" cy="-132" rx="14" ry="5" fill="#3d4a2c" opacity="0.3" />
+    </g>
+  );
+}
+
+/** Свисающая сталактитовая глыба: конус от точки крепления + тень на земле. */
+export function Stalactite({ x, y, scale = 1, length = 150 }: ArtProps & { length?: number }) {
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <ellipse cx="0" cy={length + 60} rx={26 * scale} ry={9 * scale} fill="url(#isoShadow)" opacity="0.5" />
+      <g transform={`scale(${scale})`}>
+        <path d={`M-22 0 L-14 ${length * 0.42} L-4 ${length * 0.8} L0 ${length} L6 ${length * 0.72} L14 ${length * 0.36} L22 0 Z`} fill="url(#isoRock)" stroke="#2a221b" strokeWidth="2" strokeLinejoin="round" />
+        <path d={`M-6 ${length * 0.2} L-2 ${length * 0.75}`} stroke="#332a21" strokeWidth="1.6" opacity="0.6" fill="none" />
+        <path d={`M10 ${length * 0.15} L5 ${length * 0.55}`} stroke="#241d16" strokeWidth="1.4" opacity="0.5" fill="none" />
+      </g>
     </g>
   );
 }

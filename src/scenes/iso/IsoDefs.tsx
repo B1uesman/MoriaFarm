@@ -138,21 +138,70 @@ export function IsoDefs() {
         <stop offset="100%" stopColor="#020908" stopOpacity="0.75" />
       </linearGradient>
 
-      {/* Почва фермы: тёплая земля с мшистыми пятнами. */}
-      <radialGradient id="farmSoil" cx="48%" cy="46%" r="62%">
-        <stop offset="0%" stopColor="#454830" />
-        <stop offset="52%" stopColor="#333823" />
-        <stop offset="82%" stopColor="#252b1a" />
-        <stop offset="100%" stopColor="#181d13" />
-      </radialGradient>
-      <linearGradient id="farmRim" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#6a5a3c" stopOpacity="0.55" />
-        <stop offset="100%" stopColor="#2a2419" stopOpacity="0.1" />
-      </linearGradient>
+      {/* Почва фермы: кромка тропы. */}
       <linearGradient id="farmPath" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stopColor="#8a7450" />
         <stop offset="100%" stopColor="#5d4a30" />
       </linearGradient>
+
+      {/* Терраса земли: верхняя поверхность, боковые грани, влажность. */}
+      <radialGradient id="farmPlateTop" cx="50%" cy="46%" r="58%">
+        <stop offset="0%" stopColor="#4a4e34" />
+        <stop offset="50%" stopColor="#363b26" />
+        <stop offset="80%" stopColor="#272c1b" />
+        <stop offset="100%" stopColor="#1a1e14" />
+      </radialGradient>
+      <radialGradient id="farmMoisture" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stopColor="#2e3d24" stopOpacity="0.5" />
+        <stop offset="60%" stopColor="#263318" stopOpacity="0.22" />
+        <stop offset="100%" stopColor="#1e2a12" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="farmCompost" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stopColor="#4a3d22" stopOpacity="0.42" />
+        <stop offset="65%" stopColor="#3a3018" stopOpacity="0.18" />
+        <stop offset="100%" stopColor="#2a2410" stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id="farmCliffLeft" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#242a1a" />
+        <stop offset="55%" stopColor="#1a1f13" />
+        <stop offset="100%" stopColor="#101408" />
+      </linearGradient>
+      <linearGradient id="farmCliffRight" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#1c2114" />
+        <stop offset="55%" stopColor="#141809" />
+        <stop offset="100%" stopColor="#0b0e05" />
+      </linearGradient>
+
+      {/* Пруд: глубина и береговая кайма. */}
+      <radialGradient id="pondDepth" cx="50%" cy="42%" r="60%">
+        <stop offset="0%" stopColor="#0e2e2c" />
+        <stop offset="55%" stopColor="#164440" />
+        <stop offset="100%" stopColor="#1d5a52" />
+      </radialGradient>
+      <linearGradient id="pondShore" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#5a4a30" />
+        <stop offset="100%" stopColor="#332a1c" />
+      </linearGradient>
+
+      {/* Силуэт свода пещеры: тёмный сверху/снизу, растворяется к центру. */}
+      <linearGradient id="caveVaultTop" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#0a0d0a" stopOpacity="0.92" />
+        <stop offset="60%" stopColor="#0a0d0a" stopOpacity="0.45" />
+        <stop offset="100%" stopColor="#0a0d0a" stopOpacity="0" />
+      </linearGradient>
+      <linearGradient id="caveVaultBottom" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0%" stopColor="#0a0d0a" stopOpacity="0.85" />
+        <stop offset="55%" stopColor="#0a0d0a" stopOpacity="0.4" />
+        <stop offset="100%" stopColor="#0a0d0a" stopOpacity="0" />
+      </linearGradient>
+
+      {/* Виньетка поля: фокус в центре. */}
+      <radialGradient id="farmVignette" cx="50%" cy="50%" r="62%">
+        <stop offset="0%" stopColor="#000000" stopOpacity="0" />
+        <stop offset="62%" stopColor="#000000" stopOpacity="0.08" />
+        <stop offset="85%" stopColor="#000000" stopOpacity="0.24" />
+        <stop offset="100%" stopColor="#000000" stopOpacity="0.35" />
+      </radialGradient>
 
       {/* Заливка иконок: тёплый янтарь и холодная бирюза. */}
       <linearGradient id="iconAmber" x1="0" y1="0" x2="0" y2="1">

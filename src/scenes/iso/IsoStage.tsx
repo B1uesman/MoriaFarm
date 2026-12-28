@@ -99,6 +99,52 @@ export function IsoStage({
   const pxBaseRef = useRef(pxPerWorldBase);
   pxBaseRef.current = pxPerWorldBase;
 
+  // Ширина мягкой кромки фона: картина растворяется в тёмной подложке,
+  // а не обрывается резкой границей по краю области панорамирования.
+  const feather = rect ? Math.min(320, Math.min(rect.width, rect.height) * 0.14) : 0;
+
+  const featherXMask = rect ? (
+    <mask
+      id="isoFeatherX"
+      x={rect.x - 600}
+      y={rect.y - 600}
+      width={rect.width + 1200}
+      height={rect.height + 1200}
+      maskUnits="userSpaceOnUse"
+    >
+      <rect x={rect.x} y={rect.y} width={rect.width} height={rect.height} fill="#ffffff" />
+      <rect x={rect.x} y={rect.y} width={feather} height={rect.height} fill="url(#isoFeatherLeft)" />
+      <rect
+        x={rect.x + rect.width - feather}
+        y={rect.y}
+        width={feather}
+        height={rect.height}
+        fill="url(#isoFeatherRight)"
+      />
+    </mask>
+  ) : null;
+
+  const featherYMask = rect ? (
+    <mask
+      id="isoFeatherY"
+      x={rect.x - 600}
+      y={rect.y - 600}
+      width={rect.width + 1200}
+      height={rect.height + 1200}
+      maskUnits="userSpaceOnUse"
+    >
+      <rect x={rect.x} y={rect.y} width={rect.width} height={rect.height} fill="#ffffff" />
+      <rect x={rect.x} y={rect.y} width={rect.width} height={feather} fill="url(#isoFeatherTop)" />
+      <rect
+        x={rect.x}
+        y={rect.y + rect.height - feather}
+        width={rect.width}
+        height={feather}
+        fill="url(#isoFeatherBottom)"
+      />
+    </mask>
+  ) : null;
+
   /** Допустимый сдвиг камеры в экранных пикселях: видимая область остаётся внутри картины. */
   const limitsFor = useCallback(
     (scale: number): { x: number; y: number } => {
@@ -326,6 +372,60 @@ export function IsoStage({
             {backdrop}
             {backdropImage ? (
               <g className="iso-painted" aria-hidden="true">
+                {(() => {
+                  const r = backdropImage.rect;
+                  const fw = r ? Math.min(320, Math.min(r.width, r.height) * 0.14) : 0;
+                  return (
+                    <defs>
+                      {featherXMask}
+                      {featherYMask}
+                      <linearGradient
+                        id="isoFeatherLeft"
+                        x1={r.x}
+                        y1="0"
+                        x2={r.x + fw}
+                        y2="0"
+                        gradientUnits="userSpaceOnUse"
+                      >
+                        <stop offset="0%" stopColor="#000000" />
+                        <stop offset="100%" stopColor="#ffffff" />
+                      </linearGradient>
+                      <linearGradient
+                        id="isoFeatherRight"
+                        x1={r.x + r.width}
+                        y1="0"
+                        x2={r.x + r.width - fw}
+                        y2="0"
+                        gradientUnits="userSpaceOnUse"
+                      >
+                        <stop offset="0%" stopColor="#000000" />
+                        <stop offset="100%" stopColor="#ffffff" />
+                      </linearGradient>
+                      <linearGradient
+                        id="isoFeatherTop"
+                        x1="0"
+                        y1={r.y}
+                        x2="0"
+                        y2={r.y + fw}
+                        gradientUnits="userSpaceOnUse"
+                      >
+                        <stop offset="0%" stopColor="#000000" />
+                        <stop offset="100%" stopColor="#ffffff" />
+                      </linearGradient>
+                      <linearGradient
+                        id="isoFeatherBottom"
+                        x1="0"
+                        y1={r.y + r.height}
+                        x2="0"
+                        y2={r.y + r.height - fw}
+                        gradientUnits="userSpaceOnUse"
+                      >
+                        <stop offset="0%" stopColor="#000000" />
+                        <stop offset="100%" stopColor="#ffffff" />
+                      </linearGradient>
+                    </defs>
+                  );
+                })()}
                 <rect
                   x={backdropImage.rect.x - 600}
                   y={backdropImage.rect.y - 600}
@@ -333,22 +433,26 @@ export function IsoStage({
                   height={backdropImage.rect.height + 1200}
                   fill="#06110f"
                 />
-                <image
-                  href={backdropImage.src}
-                  x={backdropImage.rect.x}
-                  y={backdropImage.rect.y}
-                  width={backdropImage.rect.width}
-                  height={backdropImage.rect.height}
-                  preserveAspectRatio="xMidYMid slice"
-                />
-                <rect
-                  x={backdropImage.rect.x}
-                  y={backdropImage.rect.y}
-                  width={backdropImage.rect.width}
-                  height={backdropImage.rect.height}
-                  fill="#05100f"
-                  opacity={backdropImage.tint ?? 0.08}
-                />
+                <g mask={backdropImage.rect ? 'url(#isoFeatherY)' : undefined}>
+                  <g mask={backdropImage.rect ? 'url(#isoFeatherX)' : undefined}>
+                    <image
+                      href={backdropImage.src}
+                      x={backdropImage.rect.x}
+                      y={backdropImage.rect.y}
+                      width={backdropImage.rect.width}
+                      height={backdropImage.rect.height}
+                      preserveAspectRatio="xMidYMid slice"
+                    />
+                    <rect
+                      x={backdropImage.rect.x}
+                      y={backdropImage.rect.y}
+                      width={backdropImage.rect.width}
+                      height={backdropImage.rect.height}
+                      fill="#05100f"
+                      opacity={backdropImage.tint ?? 0.08}
+                    />
+                  </g>
+                </g>
               </g>
             ) : null}
             {children}

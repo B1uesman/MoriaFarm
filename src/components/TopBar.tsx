@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGameStore } from '../store';
-import { RESOURCES } from '../data';
-import type { Quality, SyncStatus } from '../types';
+import { campDayOf } from '../data';
+import {
+  SEASON_ICON,
+  daysWord,
+  formatDate,
+  fromAbs,
+  seasonOf,
+} from '../lib/shire';
+import type { Quality, Screen, SyncStatus } from '../types';
 import { NumberField } from './ui';
 
 const SYNC_LABEL: Record<SyncStatus, string> = {
@@ -17,6 +24,12 @@ const QUALITY_LABEL: Record<Quality, string> = {
   high: 'Высокое',
   medium: 'Среднее',
   low: 'Низкое',
+};
+
+const SCREEN_LABEL: Record<Screen, string> = {
+  cave: 'Пещера Трима',
+  farm: 'Ферма Трима',
+  chronicle: 'Летопись похода',
 };
 
 function SyncBadge() {
@@ -40,8 +53,7 @@ export function TopBar({
 }) {
   const data = useGameStore((s) => s.data);
   const setTreasures = useGameStore((s) => s.setTreasures);
-  const advanceDay = useGameStore((s) => s.advanceDay);
-  const advanceWeek = useGameStore((s) => s.advanceWeek);
+  const advanceDays = useGameStore((s) => s.advanceDays);
   const setBarnOpen = useGameStore((s) => s.setBarnOpen);
   const setProjectsOpen = useGameStore((s) => s.setProjectsOpen);
   const menuOpen = useGameStore((s) => s.menuOpen);
@@ -53,6 +65,9 @@ export function TopBar({
   const importJson = useGameStore((s) => s.importJson);
   const showToast = useGameStore((s) => s.showToast);
   const screen = useGameStore((s) => s.screen);
+  const setScreen = useGameStore((s) => s.setScreen);
+  const undo = useGameStore((s) => s.undo);
+  const undoDepth = useGameStore((s) => s.undoStack.length);
 
   const fileRef = useRef<HTMLInputElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -83,7 +98,17 @@ export function TopBar({
     if (!menuOpen) setMenuExpanded(false);
   }, [menuOpen]);
 
-  const barnTotal = RESOURCES.reduce((sum, item) => sum + (data.barn[item.key] ?? 0), 0);
+  const barnTotal = data.resources.reduce((sum, item) => sum + (data.barn[item.key] ?? 0), 0);
+  const date = fromAbs(data.calendar.current);
+  const season = seasonOf(date);
+  const campDay = campDayOf(data.calendar);
+  const portions = data.provisions;
+  const portionsDays = Math.floor(portions.stock / Math.max(1, portions.partySize));
+
+  const handleAdvance = (days: number) => {
+    const result = advanceDays(days);
+    if (result.message) showToast(result.message, result.tone ?? (result.ok ? 'info' : 'warn'));
+  };
 
   const handleExport = () => {
     const blob = new Blob([exportJson()], { type: 'application/json' });
@@ -117,8 +142,22 @@ export function TopBar({
         <span className="brand-rune">ᛗ</span>
         <span className="brand-text">
           <b>Мория</b>
-          <small>{screen === 'farm' ? 'Ферма Трима' : 'Пещера Трима'}</small>
+          <small>{SCREEN_LABEL[screen]}</small>
         </span>
+        <nav className="screen-nav" aria-label="Экраны">
+          {(['cave', 'farm', 'chronicle'] as Screen[]).map((value) => (
+            <button
+              key={value}
+              type="button"
+              className={`screen-tab${screen === value ? ' is-active' : ''}`}
+              onClick={() => setScreen(value)}
+              title={SCREEN_LABEL[value]}
+            >
+              {value === 'cave' ? 'ᚱ' : value === 'farm' ? 'ᚠ' : 'ᛊ'}
+              <span className="hide-sm">{value === 'cave' ? 'Пещера' : value === 'farm' ? 'Ферма' : 'Летопись'}</span>
+            </button>
+          ))}
+        </nav>
       </div>
 
       <div className="topbar-plates">
@@ -133,32 +172,46 @@ export function TopBar({
               onChange={setTreasures}
               min={0}
               max={999999}
-              step={10}
+              step={1}
               compact
             />
           </span>
         </div>
 
+        <div className={`plate plate-provisions${portionsDays <= 3 && portions.enabled ? ' is-low' : ''}`}>
+          <span className="plate-label">Пайки</span>
+          <span className="provisions-body">
+            <b>{portions.stock}</b>
+            <small>
+              {portions.enabled ? `на ${portionsDays} ${daysWord(portionsDays)}` : 'счётчик выключен'}
+            </small>
+          </span>
+        </div>
+
         <div className="plate plate-calendar">
-          <span className="plate-label">Календарь</span>
+          <span className="plate-label">Календарь Шира</span>
           <span className="calendar-body">
             <span className="calendar-row">
-              <span className="calendar-cell">
-                <small>День</small>
-                <b>{data.day}</b>
+              <span className="calendar-cell calendar-date">
+                <small>{SEASON_ICON[season] ? season : ''}</small>
+                <b>{formatDate(date)}</b>
+                <em>{date.y} г. Л.Ш.</em>
               </span>
               <span className="calendar-divider" />
               <span className="calendar-cell">
-                <small>Неделя</small>
-                <b>{data.week}</b>
+                <small>Поход</small>
+                <b>{campDay}</b>
               </span>
             </span>
             <span className="calendar-actions">
-              <button type="button" className="btn btn-small" onClick={advanceDay}>
-                <span className="hide-sm">След. </span>день
+              <button type="button" className="btn btn-small" onClick={() => handleAdvance(1)}>
+                <span className="hide-sm">+</span>1 день
               </button>
-              <button type="button" className="btn btn-small btn-primary" onClick={advanceWeek}>
-                <span className="hide-sm">След. </span>неделя
+              <button type="button" className="btn btn-small" onClick={() => handleAdvance(-1)}>
+                −1
+              </button>
+              <button type="button" className="btn btn-small btn-primary" onClick={() => handleAdvance(7)}>
+                <span className="hide-sm">+</span>7 дней
               </button>
             </span>
           </span>
@@ -170,8 +223,21 @@ export function TopBar({
         <button
           type="button"
           className="btn btn-ghost barn-btn"
+          onClick={() => {
+            const result = undo();
+            showToast(result.message, result.ok ? 'success' : 'info');
+          }}
+          disabled={undoDepth === 0}
+          title={undoDepth > 0 ? `Отменить последнее действие (${undoDepth})` : 'Нет действий для отмены'}
+        >
+          <span aria-hidden="true">↶</span>
+          <span className="btn-text">Отменить</span>
+        </button>
+        <button
+          type="button"
+          className="btn btn-ghost barn-btn"
           onClick={() => setBarnOpen(true)}
-          title="Амбар"
+          title="Амбар и кухня"
         >
           <span aria-hidden="true">ᛟ</span>
           <span className="btn-text">Амбар</span>
