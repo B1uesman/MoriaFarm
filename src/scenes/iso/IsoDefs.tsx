@@ -138,12 +138,6 @@ export function IsoDefs() {
         <stop offset="100%" stopColor="#020908" stopOpacity="0.75" />
       </linearGradient>
 
-      {/* Почва фермы: кромка тропы. */}
-      <linearGradient id="farmPath" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#8a7450" />
-        <stop offset="100%" stopColor="#5d4a30" />
-      </linearGradient>
-
       {/* Терраса земли: верхняя поверхность, боковые грани, влажность. */}
       <radialGradient id="farmPlateTop" cx="50%" cy="46%" r="58%">
         <stop offset="0%" stopColor="#4a4e34" />

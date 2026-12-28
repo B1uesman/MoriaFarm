@@ -144,21 +144,24 @@ export function TopBar({
           <b>Мория</b>
           <small>{SCREEN_LABEL[screen]}</small>
         </span>
-        <nav className="screen-nav" aria-label="Экраны">
-          {(['cave', 'farm', 'chronicle'] as Screen[]).map((value) => (
-            <button
-              key={value}
-              type="button"
-              className={`screen-tab${screen === value ? ' is-active' : ''}`}
-              onClick={() => setScreen(value)}
-              title={SCREEN_LABEL[value]}
-            >
-              {value === 'cave' ? 'ᚱ' : value === 'farm' ? 'ᚠ' : 'ᛊ'}
-              <span className="hide-sm">{value === 'cave' ? 'Пещера' : value === 'farm' ? 'Ферма' : 'Летопись'}</span>
-            </button>
-          ))}
-        </nav>
       </div>
+
+      <nav className="screen-nav" aria-label="Экраны">
+        {(['cave', 'farm', 'chronicle'] as Screen[]).map((value) => (
+          <button
+            key={value}
+            type="button"
+            className={`screen-tab${screen === value ? ' is-active' : ''}`}
+            onClick={() => setScreen(value)}
+            title={SCREEN_LABEL[value]}
+          >
+            <span className="rune-icon" aria-hidden="true">
+              {value === 'cave' ? 'ᚱ' : value === 'farm' ? 'ᚠ' : 'ᛊ'}
+            </span>
+            <span className="hide-sm">{value === 'cave' ? 'Пещера' : value === 'farm' ? 'Ферма' : 'Летопись'}</span>
+          </button>
+        ))}
+      </nav>
 
       <div className="topbar-plates">
         <div className="plate plate-treasures">
@@ -239,12 +242,12 @@ export function TopBar({
           onClick={() => setBarnOpen(true)}
           title="Амбар и кухня"
         >
-          <span aria-hidden="true">ᛟ</span>
+          <span className="action-rune" aria-hidden="true">ᛟ</span>
           <span className="btn-text">Амбар</span>
           <span className="badge">{barnTotal}</span>
         </button>
         <button type="button" className="btn btn-ghost" onClick={() => setProjectsOpen(true)}>
-          <span aria-hidden="true">ᛊ</span>
+          <span className="action-rune" aria-hidden="true">ᛊ</span>
           <span className="btn-text">Проекты</span>
         </button>
         <button

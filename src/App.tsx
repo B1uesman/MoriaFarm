@@ -20,7 +20,8 @@ function detectQuality(): Quality {
   const isSmall = window.matchMedia('(max-width: 767px)').matches;
   const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
   const cores = navigator.hardwareConcurrency ?? 4;
-  if (isSmall || memory < 4 || cores <= 4) return 'medium';
+  if (memory < 4 || cores <= 4) return 'low';
+  if (isSmall) return 'medium';
   return 'high';
 }
 
@@ -44,6 +45,7 @@ export default function App() {
   }, [setQuality]);
 
   // Пробный замер FPS: если авто-режим и кадры проседают, понижаем качество.
+  // Ручной выбор (сохранённый в localStorage) авто-детектом не перезаписывается.
   useEffect(() => {
     let frames = 0;
     let start = performance.now();
@@ -53,8 +55,12 @@ export default function App() {
       if (now - start >= 2500) {
         const fps = (frames * 1000) / (now - start);
         const state = useGameStore.getState();
-        if (autoQualityRef.current && fps < 30 && state.quality === 'high') {
-          state.setQuality('medium');
+        if (autoQualityRef.current && fps < 45) {
+          if (state.quality === 'high') {
+            state.setQuality('medium');
+          } else if (state.quality === 'medium') {
+            state.setQuality('low');
+          }
         }
         return;
       }

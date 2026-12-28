@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useGameStore } from '../store';
 import { planById, planPercent } from '../data';
 import type { FarmElement, FarmKind } from '../types';
@@ -29,7 +29,6 @@ import {
   Pig,
   Rabbit,
   Stalactite,
-  WaterPond,
 } from './iso/FarmArt';
 
 const GRID_W = FARM_GRID_W;
@@ -105,24 +104,8 @@ function toPoints(pts: Array<[number, number]>, dy = 0): string {
   }).join(' ');
 }
 
-/** Пересечение двух зон в координатах сетки. */
-function areasOverlap(a: Rect, b: Rect): boolean {
-  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-}
-
-/** Кандидаты под пруд у края поля: первый без пересечений с постройками. */
-const POND_SPOTS: Array<Rect & { gx: number; gy: number }> = [
-  { x: -0.6, y: 12.4, w: 6.6, h: 6.0, gx: 2.6, gy: 15.2 },
-  { x: 18.4, y: 12.8, w: 6.4, h: 5.6, gx: 21.4, gy: 15.4 },
-  { x: 18.0, y: -0.8, w: 6.6, h: 5.4, gx: 21.2, gy: 1.8 },
-];
-
-function findPondSpot(areas: Rect[]): (Rect & { gx: number; gy: number }) | null {
-  return POND_SPOTS.find((spot) => !areas.some((area) => areasOverlap(area, spot))) ?? null;
-}
-
-/** Земляная терраса фермы: объёмное плато с рваной каймой, тропы и декор. */
-function FarmGround({ areas }: { areas: Rect[] }) {
+/** Земляная терраса фермы: объёмное плато с рваной каймой и декор. */
+function FarmGround({ areas, lite }: { areas: Rect[]; lite: boolean }) {
   const contour = crustContour();
   const contourStr = toPoints(contour);
   const center = iso((GRID_W - 1) / 2, (GRID_H - 1) / 2);
@@ -131,22 +114,6 @@ function FarmGround({ areas }: { areas: Rect[] }) {
   // Стороны корки: 1 — передняя правая, 2 — передняя левая (видимые грани).
   const sideRight = tornEdge(CRUST.x1 + (isoHash(1, 71, 13) - 0.5) * 1.4, y0 + (isoHash(1, 73, 17) - 0.5) * 1.4, CRUST.x1 + (isoHash(2, 71, 13) - 0.5) * 1.4, CRUST.y1 + (isoHash(2, 73, 17) - 0.5) * 1.4, 101);
   const sideLeft = tornEdge(CRUST.x1 + (isoHash(2, 71, 13) - 0.5) * 1.4, CRUST.y1 + (isoHash(2, 73, 17) - 0.5) * 1.4, CRUST.x0 + (isoHash(3, 71, 13) - 0.5) * 1.4, CRUST.y1 + (isoHash(3, 73, 17) - 0.5) * 1.4, 102);
-
-  const pond = findPondSpot(areas);
-
-  const paths: Array<[number, number, number, number]> = [
-    [11, 17, 11, 12],
-    [11, 12, 16, 9],
-    [16, 9, 19, 5],
-    [11, 12, 8, 10],
-    [8, 10, 6, 6],
-    [16, 9, 13, 6],
-    [13, 6, 12, 4],
-    [8, 10, 4, 9],
-    [6, 6, 10, 4],
-    [11, 12, 12, 14],
-    [11, 12, 14, 12],
-  ];
 
   return (
     <g pointerEvents="none">
@@ -196,7 +163,7 @@ function FarmGround({ areas }: { areas: Rect[] }) {
       </g>
 
       {/* Обломки камней вдоль рваной каймы: переход земля -> порода. */}
-      {contour.filter((_, i) => i % 3 === 0).map(([gx, gy], i) => {
+      {contour.filter((_, i) => i % (lite ? 6 : 3) === 0).map(([gx, gy], i) => {
         const p = iso(gx, gy);
         const size = 9 + isoHash(i, 41, 53) * 14;
         const ox = (isoHash(i, 43, 59) - 0.5) * 22;
@@ -209,47 +176,7 @@ function FarmGround({ areas }: { areas: Rect[] }) {
         );
       })}
 
-      {/* Тропы: квадратичные кривые с переменной шириной, 3 слоя + камни. */}
-      {paths.map((segment, index) => {
-        const from = iso(segment[0], segment[1]);
-        const to = iso(segment[2], segment[3]);
-        const dx = to.x - from.x;
-        const dy = to.y - from.y;
-        const len = Math.hypot(dx, dy) || 1;
-        const bend = (isoHash(index, 3, 17) - 0.5) * 110;
-        const cxp = (from.x + to.x) / 2 - (dy / len) * bend;
-        const cyp = (from.y + to.y) / 2 + (dx / len) * bend;
-        const d = `M${from.x} ${from.y} Q${cxp} ${cyp} ${to.x} ${to.y}`;
-        const w = 30 + isoHash(index, 5, 19) * 18;
-        const stones = [0.3, 0.72].map((t, s) => {
-          const it = 1 - t;
-          const px = it * it * from.x + 2 * it * t * cxp + t * t * to.x;
-          const py = it * it * from.y + 2 * it * t * cyp + t * t * to.y;
-          const side = isoHash(index, 7 + s, 23) > 0.5 ? 1 : -1;
-          const off = w / 2 + 8 + isoHash(index, 9 + s, 29) * 8;
-          return (
-            <ellipse
-              key={s}
-              cx={px - (dy / len) * off * side}
-              cy={py + (dx / len) * off * side}
-              rx={6 + isoHash(index, 11 + s, 31) * 6}
-              ry={4 + isoHash(index, 13 + s, 37) * 3}
-              fill="#2a2a1e"
-              opacity="0.55"
-            />
-          );
-        });
-        return (
-          <g key={index}>
-            <path d={d} fill="none" stroke="#3a2f1e" strokeWidth={w + 14} strokeLinecap="round" opacity="0.5" />
-            <path d={d} fill="none" stroke="url(#farmPath)" strokeWidth={w} strokeLinecap="round" opacity="0.62" />
-            <path d={d} fill="none" stroke="#b09a6a" strokeWidth="7" strokeLinecap="round" opacity="0.14" />
-            {stones}
-          </g>
-        );
-      })}
-
-      {Array.from({ length: 54 }, (_, index) => {
+      {Array.from({ length: lite ? 27 : 54 }, (_, index) => {
         const gx = -0.4 + isoHash(index, 3, 41) * (GRID_W + 0.2);
         const gy = -0.4 + isoHash(index, 9, 43) * (GRID_H + 0.2);
         if (insideAny(areas, gx, gy)) return null;
@@ -263,7 +190,7 @@ function FarmGround({ areas }: { areas: Rect[] }) {
         );
       })}
 
-      {Array.from({ length: 34 }, (_, index) => {
+      {Array.from({ length: lite ? 17 : 34 }, (_, index) => {
         const gx = -0.2 + isoHash(index, 21, 83) * (GRID_W + 0.4);
         const gy = -0.2 + isoHash(index, 23, 89) * (GRID_H + 0.4);
         const point = iso(gx, gy);
@@ -276,7 +203,7 @@ function FarmGround({ areas }: { areas: Rect[] }) {
         );
       })}
 
-      {Array.from({ length: 30 }, (_, index) => {
+      {Array.from({ length: lite ? 15 : 30 }, (_, index) => {
         const gx = isoHash(index, 11, 61) * GRID_W;
         const gy = isoHash(index, 13, 67) * GRID_H;
         const point = iso(gx, gy);
@@ -308,12 +235,12 @@ function FarmGround({ areas }: { areas: Rect[] }) {
           ? <CaveRockWall key={`wall-${i}`} x={point.x} y={point.y} scale={scale} flip={flip} />
           : <CaveRock key={`rock-${i}`} x={point.x} y={point.y} scale={scale} flip={flip} />;
       })}
-
-      {/* Пруд у края поля — если место свободно от построек. */}
-      {pond ? <WaterPond x={iso(pond.gx, pond.gy).x} y={iso(pond.gx, pond.gy).y} scale={0.92} /> : null}
     </g>
   );
 }
+
+/** Пол фермы статичен между изменениями зон: мемоизируем, чтобы selection/drag не триггерили ре-рендер. */
+const MemoFarmGround = memo(FarmGround);
 
 function FenceEdge({ a, b }: { a: Point; b: Point }) {
   const length = Math.hypot(b.x - a.x, b.y - a.y);
@@ -724,6 +651,51 @@ function FarmZone({ element, selected, onSelect, onAreaChange, children }: FarmZ
   );
 }
 
+/** Статичный декор фермы (колодец, камни, грибы, костры и т.п.): мемо на весь монтаж. */
+const FarmDecor = memo(function FarmDecor() {
+  const wellPoint = iso(12.2, 10.4);
+  return (
+    <g className="iso-decor" pointerEvents="none">
+      <Well x={wellPoint.x} y={wellPoint.y} scale={1} />
+
+      <CaveRock x={iso(0.6, 1.4).x} y={iso(0.6, 1.4).y} scale={1.25} />
+      <CaveRock x={iso(22.6, 1.6).x} y={iso(22.6, 1.6).y} scale={1.1} flip />
+      <CaveRock x={iso(1.2, 16.4).x} y={iso(1.2, 16.4).y} scale={1.2} />
+      <CaveRock x={iso(21.6, 15.4).x} y={iso(21.6, 15.4).y} scale={1.05} flip />
+
+      <MushroomCluster x={iso(1.8, 11.4).x} y={iso(1.8, 11.4).y} scale={1.05} delay={0.4} />
+      <MushroomCluster x={iso(21.4, 12.4).x} y={iso(21.4, 12.4).y} scale={0.95} delay={1.3} />
+      <MushroomCluster x={iso(15.4, 1.4).x} y={iso(15.4, 1.4).y} scale={0.85} delay={0.8} />
+      <MushroomCluster x={iso(6.4, 16.6).x} y={iso(6.4, 16.6).y} scale={0.9} delay={1.8} />
+
+      <Crystal x={iso(1.4, 6.2).x} y={iso(1.4, 6.2).y} scale={0.95} delay={0.5} />
+      <Crystal x={iso(22.4, 8.4).x} y={iso(22.4, 8.4).y} scale={0.85} delay={1.5} />
+      <Crystal x={iso(13.4, 16.8).x} y={iso(13.4, 16.8).y} scale={0.8} delay={2.2} />
+
+      <Brazier x={iso(10.6, 11.4).x} y={iso(10.6, 11.4).y} scale={1} />
+      <Brazier x={iso(17.4, 7.6).x} y={iso(17.4, 7.6).y} scale={0.95} delay={1.4} />
+      <Brazier x={iso(14.6, 14.2).x} y={iso(14.6, 14.2).y} scale={0.9} delay={2.4} />
+
+      <Barrel x={iso(17.6, 4.6).x} y={iso(17.6, 4.6).y} scale={0.9} />
+      <Barrel x={iso(18.2, 4.2).x} y={iso(18.2, 4.2).y} scale={0.78} />
+      <Crate x={iso(17.4, 5.4).x} y={iso(17.4, 5.4).y} scale={0.9} />
+      <HayBale x={iso(14.4, 4.6).x} y={iso(14.4, 4.6).y} scale={0.9} />
+      <HayBale x={iso(6.6, 5.6).x} y={iso(6.6, 5.6).y} scale={0.85} />
+
+      {/* Свисающие сталактиты у верхнего свода. */}
+      {[-950, -380, 260, 900, 1560].map((sx, i) => (
+        <Stalactite
+          key={`stal-${i}`}
+          x={sx}
+          y={-40 - isoHash(i, 81, 89) * 160}
+          scale={0.6 + isoHash(i, 83, 91) * 0.8}
+          length={130 + isoHash(i, 87, 93) * 170}
+        />
+      ))}
+    </g>
+  );
+});
+
 export function FarmScene() {
   const data = useGameStore((state) => state.data);
   const selection = useGameStore((state) => state.selection);
@@ -742,7 +714,7 @@ export function FarmScene() {
 
   const animals = data.farm.filter((element) => isAnimalKind(element.kind));
   const plants = data.farm.filter((element) => !isAnimalKind(element.kind));
-  const areas = data.farm.map((element) => clampFarmArea(element.area));
+  const areas = useMemo(() => data.farm.map((element) => clampFarmArea(element.area)), [data.farm]);
 
   const zones: Array<{ depth: number; node: ReactNode }> = [];
 
@@ -780,10 +752,7 @@ export function FarmScene() {
   animals.forEach(renderZone);
   plants.forEach(renderZone);
 
-  const wellPoint = iso(12.2, 10.4);
   const center = iso((GRID_W - 1) / 2, (GRID_H - 1) / 2);
-  const pond = findPondSpot(areas);
-  const pondPoint = pond ? iso(pond.gx, pond.gy) : null;
   const braziers: Array<[number, number, number]> = [
     [10.6, 11.4, 210],
     [17.4, 7.6, 190],
@@ -873,46 +842,9 @@ export function FarmScene() {
             <polygon points={vaultBottom} fill="url(#caveVaultBottom)" />
           </g>
 
-          <FarmGround areas={areas} />
+          <MemoFarmGround areas={areas} lite={quality === 'low'} />
 
-          <g className="iso-decor" pointerEvents="none">
-            <Well x={wellPoint.x} y={wellPoint.y} scale={1} />
-
-            <CaveRock x={iso(0.6, 1.4).x} y={iso(0.6, 1.4).y} scale={1.25} />
-            <CaveRock x={iso(22.6, 1.6).x} y={iso(22.6, 1.6).y} scale={1.1} flip />
-            <CaveRock x={iso(1.2, 16.4).x} y={iso(1.2, 16.4).y} scale={1.2} />
-            <CaveRock x={iso(21.6, 15.4).x} y={iso(21.6, 15.4).y} scale={1.05} flip />
-
-            <MushroomCluster x={iso(1.8, 11.4).x} y={iso(1.8, 11.4).y} scale={1.05} delay={0.4} />
-            <MushroomCluster x={iso(21.4, 12.4).x} y={iso(21.4, 12.4).y} scale={0.95} delay={1.3} />
-            <MushroomCluster x={iso(15.4, 1.4).x} y={iso(15.4, 1.4).y} scale={0.85} delay={0.8} />
-            <MushroomCluster x={iso(6.4, 16.6).x} y={iso(6.4, 16.6).y} scale={0.9} delay={1.8} />
-
-            <Crystal x={iso(1.4, 6.2).x} y={iso(1.4, 6.2).y} scale={0.95} delay={0.5} />
-            <Crystal x={iso(22.4, 8.4).x} y={iso(22.4, 8.4).y} scale={0.85} delay={1.5} />
-            <Crystal x={iso(13.4, 16.8).x} y={iso(13.4, 16.8).y} scale={0.8} delay={2.2} />
-
-            <Brazier x={iso(10.6, 11.4).x} y={iso(10.6, 11.4).y} scale={1} />
-            <Brazier x={iso(17.4, 7.6).x} y={iso(17.4, 7.6).y} scale={0.95} delay={1.4} />
-            <Brazier x={iso(14.6, 14.2).x} y={iso(14.6, 14.2).y} scale={0.9} delay={2.4} />
-
-            <Barrel x={iso(17.6, 4.6).x} y={iso(17.6, 4.6).y} scale={0.9} />
-            <Barrel x={iso(18.2, 4.2).x} y={iso(18.2, 4.2).y} scale={0.78} />
-            <Crate x={iso(17.4, 5.4).x} y={iso(17.4, 5.4).y} scale={0.9} />
-            <HayBale x={iso(14.4, 4.6).x} y={iso(14.4, 4.6).y} scale={0.9} />
-            <HayBale x={iso(6.6, 5.6).x} y={iso(6.6, 5.6).y} scale={0.85} />
-
-            {/* Свисающие сталактиты у верхнего свода. */}
-            {[-950, -380, 260, 900, 1560].map((sx, i) => (
-              <Stalactite
-                key={`stal-${i}`}
-                x={sx}
-                y={-40 - isoHash(i, 81, 89) * 160}
-                scale={0.6 + isoHash(i, 83, 91) * 0.8}
-                length={130 + isoHash(i, 87, 93) * 170}
-              />
-            ))}
-          </g>
+          <FarmDecor />
 
           <LightShafts rect={FARM_BACKDROP} />
 
@@ -935,10 +867,6 @@ export function FarmScene() {
             {braziers.map(([bx, by, rx], i) => (
               <ellipse key={`brazier-glow-${i}`} cx={iso(bx, by).x} cy={iso(bx, by).y + 6} rx={rx} ry={rx * 0.45} fill="url(#isoGlowAmber)" opacity="0.1" />
             ))}
-            {/* Холодный контр-свет от пруда. */}
-            {pondPoint ? (
-              <ellipse cx={pondPoint.x} cy={pondPoint.y} rx={300} ry={135} fill="url(#isoGlowTeal)" opacity="0.08" />
-            ) : null}
           </g>
 
           {quality !== 'low' ? (
