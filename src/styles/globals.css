@@ -2823,9 +2823,9 @@ select.field-input option {
   }
 
   .topbar {
-    padding: 5px 10px;
-    padding-top: max(5px, env(safe-area-inset-top));
-    gap: 6px;
+    padding: 4px 8px;
+    padding-top: max(4px, env(safe-area-inset-top));
+    gap: 4px;
   }
 
   /* Строка 1: бренд (только руна) + строка действий. */
@@ -2847,10 +2847,10 @@ select.field-input option {
 
   /* Компактный тач-таргет в строке действий. */
   .topbar-actions .btn {
-    min-height: 36px;
+    min-height: 32px;
     min-width: 36px;
-    padding: 4px 8px;
-    font-size: 0.72rem;
+    padding: 3px 7px;
+    font-size: 0.7rem;
     white-space: nowrap;
   }
 
@@ -2865,9 +2865,14 @@ select.field-input option {
   }
 
   .plate {
-    gap: 4px;
-    padding: 4px 8px;
+    gap: 2px;
+    padding: 3px 6px;
     min-width: 0;
+  }
+
+  .plate-label {
+    font-size: 0.54rem;
+    letter-spacing: 0.1em;
   }
 
   .coin {
@@ -2886,14 +2891,15 @@ select.field-input option {
   .plate-treasures .field-input {
     flex: 1 1 auto;
     min-width: 0;
-    padding: 2px 2px;
-    font-size: 0.92rem;
+    min-height: 22px;
+    padding: 1px 2px;
+    font-size: 0.82rem;
   }
 
   .plate-treasures .step-btn {
-    width: 24px;
-    height: 24px;
-    font-size: 0.9rem;
+    width: 20px;
+    height: 20px;
+    font-size: 0.78rem;
   }
 
   .plate-calendar {
@@ -2902,14 +2908,22 @@ select.field-input option {
   }
 
   .calendar-body {
-    gap: 6px;
+    gap: 4px;
     flex-wrap: wrap;
   }
 
+  .calendar-row {
+    gap: 6px;
+  }
+
+  .plate-provisions .provisions-body {
+    gap: 3px;
+  }
+
   .brand-rune {
-    width: 32px;
-    height: 32px;
-    font-size: 0.95rem;
+    width: 28px;
+    height: 28px;
+    font-size: 0.85rem;
   }
 
   .hide-sm {
@@ -2925,16 +2939,16 @@ select.field-input option {
   }
 
   .btn {
-    min-height: 42px;
-    padding: 7px 10px;
+    min-height: 34px;
+    padding: 5px 8px;
   }
 
   .btn-small {
-    min-height: 34px;
+    min-height: 28px;
   }
 
   .sync-badge {
-    padding: 3px;
+    padding: 2px;
     font-size: 0.6rem;
   }
 
@@ -2951,9 +2965,9 @@ select.field-input option {
 
   .calendar-actions .btn {
     flex: 1;
-    min-height: 32px;
-    padding: 3px 6px;
-    font-size: 0.64rem;
+    min-height: 26px;
+    padding: 2px 5px;
+    font-size: 0.6rem;
     white-space: nowrap;
   }
 
@@ -5741,7 +5755,8 @@ select.field-input option {
   .screen-tab {
     flex: 1;
     justify-content: center;
-    min-height: 40px;
+    min-height: 32px;
+    padding: 3px 6px;
     white-space: nowrap;
   }
 
